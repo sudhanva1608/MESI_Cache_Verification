@@ -13,6 +13,8 @@ enable_testing()
 add_library(mesi_coherence
     src/coherence/mesi_state.cpp
     src/coherence/coherence_manager.cpp
+    src/simulator/workload_executor.cpp
+    src/simulator/workload_generator.cpp
 )
 
 target_include_directories(mesi_coherence PUBLIC
@@ -25,6 +27,8 @@ add_executable(mesi_tests
     tests/unit/main_memory_test.cpp
     tests/unit/coherence_manager_test.cpp
     tests/unit/transaction_history_test.cpp
+    tests/unit/workload_executor_test.cpp
+    tests/unit/workload_generator_test.cpp
 )
 
 target_link_libraries(mesi_tests
