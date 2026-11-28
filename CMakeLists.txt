@@ -1,4 +1,3 @@
-
 cmake_minimum_required(VERSION 3.20)
 
 project(MESI_Cache_Verification)
@@ -10,6 +9,7 @@ find_package(GTest REQUIRED)
 
 enable_testing()
 
+# Coherence simulator
 add_library(mesi_coherence
     src/coherence/mesi_state.cpp
     src/coherence/coherence_manager.cpp
@@ -21,6 +21,21 @@ target_include_directories(mesi_coherence PUBLIC
     src/coherence
 )
 
+# Verification engine
+add_library(mesi_verification
+    src/verification/invariant_checker.cpp
+)
+
+target_include_directories(mesi_verification PUBLIC
+    src/verification
+)
+
+target_link_libraries(mesi_verification
+    PUBLIC
+    mesi_coherence
+)
+
+# Unit tests
 add_executable(mesi_tests
     tests/unit/mesi_state_test.cpp
     tests/unit/cache_test.cpp
@@ -29,14 +44,14 @@ add_executable(mesi_tests
     tests/unit/transaction_history_test.cpp
     tests/unit/workload_executor_test.cpp
     tests/unit/workload_generator_test.cpp
+    tests/unit/invariant_checker_test.cpp
 )
 
 target_link_libraries(mesi_tests
     PRIVATE
-    mesi_coherence
+    mesi_verification
     GTest::gtest_main
 )
 
 include(GoogleTest)
 gtest_discover_tests(mesi_tests)
-
