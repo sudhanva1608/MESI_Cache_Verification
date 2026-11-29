@@ -1,47 +1,35 @@
-# MESI Cache Verification Project
+# MESI Cache Verification
 
-## Project Overview
+A C++17 model and test suite for exploring MESI cache-coherence behavior. The project includes a multi-address coherence simulator, reproducible workload generation and execution history, and a snapshot-based invariant checker.
 
-This project focuses on Automated Concurrent Execution Testing and Fault Detection in MESI-Based Multicore Cache Coherence Systems. The goal is to develop a verification framework that can systematically test MESI protocol implementations under concurrent execution scenarios to detect coherence violations, deadlocks, and performance anomalies.
+## Features
 
-## Objectives
+- Models the Modified, Exclusive, Shared, and Invalid (MESI) states across multiple cores and integer memory addresses.
+- Handles reads, writes, sharing, invalidations, and write-back through a `CoherenceManager`.
+- Records coherence bus transactions, including affected core states and data changes.
+- Generates seeded read/write workloads and records each operation's result and bus-transaction count.
+- Checks cache snapshots for MESI ownership, shared-copy data agreement, and clean-cache consistency with main memory.
+- Uses GoogleTest for unit tests covering the cache, simulator, workload tools, transaction history, and invariant checker.
 
-1. Build a cycle-accurate cache coherence simulator supporting MESI protocol with configurable cache hierarchies
-2. Develop automated test generation for concurrent memory access patterns
-3. Implement formal verification techniques to detect protocol violations
-4. Create a regression testing framework for continuous validation
-5. Generate performance metrics and visualizations for coherence traffic analysis
+This is a sequential functional model, not a hardware- or cycle-accurate simulator. It does not model concurrent core threads, cache hierarchy or geometry, replacement policies, timing, or DRAM behavior.
 
-## Directory Structure
+## Build and run tests
 
-MESI_Cache_Verification/
-- src/
-  - cache/          # Cache model implementations (L1, L2, shared caches)
-  - coherence/      # MESI protocol state machines and coherence logic
-  - simulator/      # Cycle-accurate simulation engine
-- tests/
-  - unit/           # Unit tests for individual components
-  - integration/    # Integration tests for cache-coherence interactions
-  - protocol/       # Protocol-level compliance tests
-- experiments/
-  - workloads/      # Synthetic and real-world memory access traces
-  - configurations/ # System configuration files (cache sizes, associativity, etc.)
-- datasets/         # Collected experimental data and traces
-- results/
-  - logs/           # Simulation execution logs
-  - metrics/        # Extracted performance metrics
-  - plots/          # Generated visualization outputs
-- docs/
-  - literature_review/  # Survey of related work
-  - research_notes/     # Research objectives and hypotheses
-  - architecture/       # System design documents
-- scripts/            # Automation and utility scripts
-- config/             # Global configuration files
+Requirements: CMake 3.20 or newer, a C++17 compiler, and GoogleTest installed and discoverable by CMake.
 
-## Getting Started
+Configure, build, and run the test suite from the repository root:
 
-Work in progress - setup phase only. Implementation will begin after workspace approval.
+```bash
+cmake -S . -B build
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
 
-## License
+## Project layout
 
-Research project - internal use.
+- `src/cache/` — cache and cache-line data structures.
+- `src/coherence/` — MESI states and coherence manager.
+- `src/simulator/` — memory operations, seeded workload generation, and workload execution.
+- `src/verification/` — cache snapshots and invariant checks.
+- `tests/unit/` — GoogleTest unit tests.
+- `DEVELOPMENT.md` — implementation history, current handoff, and suggested next steps.
