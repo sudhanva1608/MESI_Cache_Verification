@@ -1,6 +1,6 @@
 # MESI Cache Verification
 
-A C++17 model and test suite for exploring MESI cache-coherence behavior. The project includes a multi-address coherence simulator, reproducible workload generation and execution history, and a snapshot-based invariant checker.
+A C++17 model and test suite for exploring MESI cache-coherence behavior. It includes a multi-address simulator, reproducible workload generation and scheduling, and an integrated verification layer that checks MESI invariants and data against an independent reference model after each operation.
 
 ## Features
 
@@ -8,10 +8,11 @@ A C++17 model and test suite for exploring MESI cache-coherence behavior. The pr
 - Handles reads, writes, sharing, invalidations, and write-back through a `CoherenceManager`.
 - Records coherence bus transactions, including affected core states and data changes.
 - Generates seeded read/write workloads and records each operation's result and bus-transaction count.
-- Checks cache snapshots for MESI ownership, shared-copy data agreement, and clean-cache consistency with main memory.
-- Uses GoogleTest for unit tests covering the cache, simulator, workload tools, transaction history, and invariant checker.
+- Supports random, read-intensive, write-intensive, hotspot, private-address, and ping-pong workload patterns, plus sequential, round-robin, and random scheduling.
+- `VerifiedExecutor` checks read results against a reference memory model and validates the accessed address's MESI ownership, shared-copy agreement, and cached data after each operation.
+- Uses GoogleTest unit and integration tests for the cache, simulator, workload tools, transaction history, and verification components.
 
-This is a sequential functional model, not a hardware- or cycle-accurate simulator. It does not model concurrent core threads, cache hierarchy or geometry, replacement policies, timing, or DRAM behavior.
+This is a sequential functional model: scheduling simulates interleavings but does not execute simultaneous hardware threads. It is not cycle-accurate and does not model cache hierarchy or geometry, replacement policies, or DRAM behavior.
 
 ## Build and run tests
 
@@ -29,7 +30,7 @@ ctest --test-dir build --output-on-failure
 
 - `src/cache/` — cache and cache-line data structures.
 - `src/coherence/` — MESI states and coherence manager.
-- `src/simulator/` — memory operations, seeded workload generation, and workload execution.
-- `src/verification/` — cache snapshots and invariant checks.
-- `tests/unit/` — GoogleTest unit tests.
+- `src/simulator/` — memory operations, workload patterns, scheduling, generation, and execution.
+- `src/verification/` — snapshot capture, MESI and data-state checkers, reference model, and verified execution.
+- `tests/` — GoogleTest unit and integration tests.
 - `DEVELOPMENT.md` — implementation history, current handoff, and suggested next steps.
