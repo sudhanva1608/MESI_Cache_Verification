@@ -15,6 +15,7 @@ add_library(mesi_coherence
     src/coherence/coherence_manager.cpp
     src/simulator/workload_executor.cpp
     src/simulator/workload_generator.cpp
+    src/simulator/execution_scheduler.cpp
 )
 
 target_include_directories(mesi_coherence PUBLIC
@@ -29,6 +30,8 @@ add_executable(mesi_tests
     tests/unit/transaction_history_test.cpp
     tests/unit/workload_executor_test.cpp
     tests/unit/workload_generator_test.cpp
+    tests/integration/workload_integration_test.cpp
+    tests/unit/execution_scheduler_test.cpp
 )
 
 target_link_libraries(mesi_tests
