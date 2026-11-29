@@ -69,7 +69,7 @@ TEST(DataVerificationTest, DetectsIncorrectReadValue) {
         0, Operation::Write, 100, 500
     });
 
-    // Intentionally bypass the reference model.
+    // Deliberately introduce a synthetic mismatch.
     manager.write(0, 100, 800);
 
     executor.execute({
@@ -81,20 +81,42 @@ TEST(DataVerificationTest, DetectsIncorrectReadValue) {
 
     EXPECT_TRUE(record.violations.empty());
 
-    ASSERT_EQ(record.dataViolations.size(), 1u);
+    ASSERT_EQ(record.dataViolations.size(), 2u);
 
-    const auto& violation = record.dataViolations[0];
+    // Read-result violation
+    const auto& readViolation =
+        record.dataViolations[0];
 
-    EXPECT_EQ(violation.coreId, 1u);
-    EXPECT_EQ(violation.address, 100);
-    EXPECT_EQ(violation.expectedValue, 500);
-    EXPECT_EQ(violation.actualValue, 800);
+    EXPECT_EQ(
+        readViolation.type,
+        DataViolationType::ReadMismatch
+    );
+
+    ASSERT_TRUE(readViolation.coreId.has_value());
+
+    EXPECT_EQ(readViolation.coreId.value(), 1u);
+    EXPECT_EQ(readViolation.address, 100);
+    EXPECT_EQ(readViolation.expectedValue, 500);
+    EXPECT_EQ(readViolation.actualValue, 800);
+
+    // Authoritative stored-data violation
+    const auto& stateViolation =
+        record.dataViolations[1];
+
+    EXPECT_EQ(
+        stateViolation.type,
+        DataViolationType::AuthoritativeValueMismatch
+    );
+
+    EXPECT_FALSE(stateViolation.coreId.has_value());
+    EXPECT_EQ(stateViolation.address, 100);
+    EXPECT_EQ(stateViolation.expectedValue, 500);
+    EXPECT_EQ(stateViolation.actualValue, 800);
 
     EXPECT_FALSE(record.passed());
     EXPECT_TRUE(executor.hasViolations());
-    EXPECT_EQ(executor.getViolationCount(), 1u);
+    EXPECT_EQ(executor.getViolationCount(), 2u);
 }
-
 
 // Test 4: Verify combined pass/fail logic
 

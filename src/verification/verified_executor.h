@@ -8,6 +8,7 @@
 #include "reference_model.h"
 #include "verification_record.h"
 #include "../simulator/workload_executor.h"
+#include "data_state_checker.h"
 
 class VerifiedExecutor {
 private:
@@ -16,6 +17,7 @@ private:
     WorkloadExecutor executor;
     InvariantChecker checker;
     ReferenceModel reference;
+    DataStateChecker dataChecker;
     std::vector<VerificationRecord> verificationHistory;
 
 public:

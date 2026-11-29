@@ -3,15 +3,23 @@
 
 #include <cstddef>
 #include <vector>
+#include <optional>
 
 #include "invariant_checker.h"
 #include "../simulator/memory_operation.h"
 
+enum class DataViolationType{
+    ReadMismatch,
+    AuthoritativeValueMismatch
+};
+
 struct DataViolation {
-    std::size_t coreId;
+    std::optional<std::size_t> coreId;
     int address;
     int expectedValue;
     int actualValue;
+
+    DataViolationType type = DataViolationType::ReadMismatch;
 };
 
 struct VerificationRecord {

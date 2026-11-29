@@ -21,7 +21,7 @@ InvariantChecker::checkAddress(
             line->data
         });
     }
-    return checkSnapshot(snapshot);
+    return checkSnapshot(captureSnapshot(manager, coreCount, address));
 }
 
 

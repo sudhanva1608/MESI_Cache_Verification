@@ -35,42 +35,69 @@ void VerifiedExecutor::execute(
     const MemoryOperation& operation
 ) {
     executor.execute(operation);
+
     const auto& record =
         executor.getOperationHistory().back();
+
     std::vector<DataViolation> dataViolations;
-    // Independent data verification
+
+    // Step 1: Reference model and read-result verification
     if (operation.operation == Operation::Write) {
+
         reference.write(
             operation.address,
             operation.value
         );
+
     } else if (operation.operation == Operation::Read) {
+
         int expectedValue =
             reference.read(operation.address);
+
         if (!record.readResult.has_value()) {
             throw std::logic_error(
                 "Completed read has no recorded result"
             );
         }
+
         int actualValue = record.readResult.value();
+
         if (expectedValue != actualValue) {
-            dataViolations.push_back({
+
+            dataViolations.push_back(DataViolation{
                 operation.coreId,
                 operation.address,
                 expectedValue,
-                actualValue
+                actualValue,
+                DataViolationType::ReadMismatch
             });
         }
     }
 
-    // Structural invariant verification
-    auto violations = checker.checkAddress(
+    // Step 2: Capture the simulator state once
+    AddressSnapshot snapshot = captureSnapshot(
         manager,
         coreCount,
         operation.address
     );
 
-    // Store both verification results
+    // Step 3: Verify structural invariants
+    auto violations = checker.checkSnapshot(snapshot);
+
+    // Step 4: Verify authoritative data
+    auto stateViolations = dataChecker.checkSnapshot(
+        snapshot,
+        reference
+    );
+
+    // Step 5: Combine both categories of data violations
+    dataViolations.insert(
+        dataViolations.end(),
+        stateViolations.begin(),
+        stateViolations.end()
+    );
+
+    // Step 6: Store verification results
     verificationHistory.push_back({
         record.sequenceNumber,
         operation,
@@ -78,7 +105,6 @@ void VerifiedExecutor::execute(
         dataViolations
     });
 }
-
 void VerifiedExecutor::executeWorkload(
     const std::vector<MemoryOperation>& workload
 ) {
