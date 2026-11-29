@@ -32,4 +32,4 @@ class InvariantChecker{
         ) const;
 };
 
-#endif 
+#endif

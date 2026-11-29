@@ -13,7 +13,7 @@ InvariantChecker::checkAddress(
     for (std::size_t i = 0; i < coreCount; ++i) {
         const CacheLine* line =
             manager.getCache(i).findLine(address);
-        if (line == nullptr) 
+        if (line == nullptr)
             continue;
         snapshot.cacheLines.push_back({
             i,

@@ -15,6 +15,7 @@ add_library(mesi_coherence
     src/coherence/coherence_manager.cpp
     src/simulator/workload_executor.cpp
     src/simulator/workload_generator.cpp
+    src/simulator/execution_scheduler.cpp
 )
 
 target_include_directories(mesi_coherence PUBLIC
@@ -24,6 +25,7 @@ target_include_directories(mesi_coherence PUBLIC
 # Verification engine
 add_library(mesi_verification
     src/verification/invariant_checker.cpp
+    src/verification/verified_executor.cpp
 )
 
 target_include_directories(mesi_verification PUBLIC
@@ -44,9 +46,11 @@ add_executable(mesi_tests
     tests/unit/transaction_history_test.cpp
     tests/unit/workload_executor_test.cpp
     tests/unit/workload_generator_test.cpp
+    tests/integration/workload_integration_test.cpp
+    tests/unit/execution_scheduler_test.cpp
     tests/unit/invariant_checker_test.cpp
+    tests/integration/verified_executor_test.cpp
 )
-
 target_link_libraries(mesi_tests
     PRIVATE
     mesi_verification

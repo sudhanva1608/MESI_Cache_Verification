@@ -208,3 +208,236 @@ TEST(WorkloadGeneratorTest, DifferentSeedsProduceDifferentWorkloads) {
 
     EXPECT_TRUE(different);
 }
+TEST(WorkloadGeneratorTest, GeneratesRandomPattern) {
+
+    WorkloadGenerator generator(42);
+
+    auto workload = generator.generate(
+        4, 10000, {100, 200, 300, 400},
+        WorkloadPattern::Random
+    );
+
+    ASSERT_EQ(workload.size(), 10000);
+
+    std::size_t writeCount = 0;
+
+    for (const auto& operation : workload) {
+        if (operation.operation == Operation::Write) {
+            ++writeCount;
+        }
+    }
+
+    double writeRatio =
+        static_cast<double>(writeCount) / workload.size();
+
+    EXPECT_NEAR(writeRatio, 0.5, 0.03);
+}
+
+TEST(WorkloadGeneratorTest, GeneratesReadIntensivePattern) {
+
+    WorkloadGenerator generator(42);
+
+    auto workload = generator.generate(
+        4, 10000, {100, 200, 300, 400},
+        WorkloadPattern::ReadIntensive
+    );
+
+    ASSERT_EQ(workload.size(), 10000);
+
+    std::size_t readCount = 0;
+
+    for (const auto& operation : workload) {
+        if (operation.operation == Operation::Read) {
+            ++readCount;
+        }
+    }
+
+    double readRatio =
+        static_cast<double>(readCount) / workload.size();
+
+    EXPECT_NEAR(readRatio, 0.9, 0.03);
+}
+
+TEST(WorkloadGeneratorTest, GeneratesWriteIntensivePattern) {
+
+    WorkloadGenerator generator(42);
+
+    auto workload = generator.generate(
+        4, 10000, {100, 200, 300, 400},
+        WorkloadPattern::WriteIntensive
+    );
+
+    ASSERT_EQ(workload.size(), 10000);
+
+    std::size_t writeCount = 0;
+
+    for (const auto& operation : workload) {
+        if (operation.operation == Operation::Write) {
+            ++writeCount;
+        }
+    }
+
+    double writeRatio =
+        static_cast<double>(writeCount) / workload.size();
+
+    EXPECT_NEAR(writeRatio, 0.9, 0.03);
+}	
+TEST(WorkloadGeneratorTest, GeneratesHotspotPattern) {
+
+    WorkloadGenerator generator(42);
+
+    auto workload = generator.generate(
+        4, 10000, {100, 200, 300, 400},
+        WorkloadPattern::Hotspot
+    );
+
+    ASSERT_EQ(workload.size(), 10000);
+
+    std::size_t hotspotCount = 0;
+
+    for (const auto& operation : workload) {
+        if (operation.address == 100) {
+            ++hotspotCount;
+        }
+    }
+
+    double hotspotRatio =
+        static_cast<double>(hotspotCount) / workload.size();
+
+    EXPECT_NEAR(hotspotRatio, 0.8, 0.03);
+}
+
+TEST(WorkloadGeneratorTest, GeneratesPrivateAddressPattern) {
+
+    WorkloadGenerator generator(42);
+
+    std::vector<int> addresses = {
+        100, 200, 300, 400
+    };
+
+    auto workload = generator.generate(
+        4, 10000, addresses,
+        WorkloadPattern::PrivateAddress
+    );
+
+    ASSERT_EQ(workload.size(), 10000);
+
+    for (const auto& operation : workload) {
+
+        ASSERT_LT(operation.coreId, addresses.size());
+
+        EXPECT_EQ(
+            operation.address,
+            addresses[operation.coreId]
+        );
+    }
+}
+
+TEST(WorkloadGeneratorTest, GeneratesPingPongPattern) {
+
+    WorkloadGenerator generator(42);
+
+    auto workload = generator.generate(
+        4, 10000, {100, 200, 300, 400},
+        WorkloadPattern::PingPong
+    );
+
+    ASSERT_EQ(workload.size(), 10000);
+
+    for (std::size_t i = 0; i < workload.size(); ++i) {
+
+        SCOPED_TRACE(i);
+
+        EXPECT_EQ(workload[i].coreId, i % 2);
+
+        EXPECT_EQ(workload[i].address, 100);
+
+        EXPECT_EQ(
+            workload[i].operation,
+            Operation::Write
+        );
+
+        EXPECT_GE(workload[i].value, 1);
+        EXPECT_LE(workload[i].value, 10000);
+    }
+}
+TEST(WorkloadGeneratorTest, PrivateAddressRejectsInsufficientAddresses) {
+
+    WorkloadGenerator generator(42);
+
+    EXPECT_THROW(
+        generator.generate(
+            4, 100, {100, 200},
+            WorkloadPattern::PrivateAddress
+        ),
+        std::invalid_argument
+    );
+}
+
+TEST(WorkloadGeneratorTest, PrivateAddressRejectsDuplicateAddresses) {
+
+    WorkloadGenerator generator(42);
+
+    EXPECT_THROW(
+        generator.generate(
+            4, 100, {100, 200, 100, 400},
+            WorkloadPattern::PrivateAddress
+        ),
+        std::invalid_argument
+    );
+}
+
+TEST(WorkloadGeneratorTest, HotspotRejectsDuplicateAddresses) {
+
+    WorkloadGenerator generator(42);
+
+    EXPECT_THROW(
+        generator.generate(
+            4, 100, {100, 200, 100},
+            WorkloadPattern::Hotspot
+        ),
+        std::invalid_argument
+    );
+}
+
+TEST(WorkloadGeneratorTest, HotspotHandlesSingleAddress) {
+
+    WorkloadGenerator generator(42);
+
+    auto workload = generator.generate(
+        4, 1000, {100},
+        WorkloadPattern::Hotspot
+    );
+
+    ASSERT_EQ(workload.size(), 1000);
+
+    for (const auto& operation : workload) {
+        EXPECT_EQ(operation.address, 100);
+    }
+}
+
+TEST(WorkloadGeneratorTest, PingPongRejectsSingleCore) {
+
+    WorkloadGenerator generator(42);
+
+    EXPECT_THROW(
+        generator.generate(
+            1, 100, {100},
+            WorkloadPattern::PingPong
+        ),
+        std::invalid_argument
+    );
+}
+
+TEST(WorkloadGeneratorTest, PingPongRejectsEmptyAddresses) {
+
+    WorkloadGenerator generator(42);
+
+    EXPECT_THROW(
+        generator.generate(
+            4, 100, {},
+            WorkloadPattern::PingPong
+        ),
+        std::invalid_argument
+    );
+}
