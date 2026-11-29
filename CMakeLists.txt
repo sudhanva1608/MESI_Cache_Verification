@@ -52,6 +52,7 @@ add_executable(mesi_tests
     tests/unit/invariant_checker_test.cpp
     tests/integration/verified_executor_test.cpp
     tests/unit/reference_model_test.cpp
+    tests/unit/data_verification_test.cpp
 )
 target_link_libraries(mesi_tests
     PRIVATE

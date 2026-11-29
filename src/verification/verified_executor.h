@@ -5,25 +5,24 @@
 #include <vector>
 
 #include "invariant_checker.h"
+#include "reference_model.h"
 #include "verification_record.h"
 #include "../simulator/workload_executor.h"
 
 class VerifiedExecutor {
 private:
     CoherenceManager& manager;
-
     std::size_t coreCount;
-
     WorkloadExecutor executor;
-
     InvariantChecker checker;
-
+    ReferenceModel reference;
     std::vector<VerificationRecord> verificationHistory;
 
 public:
     VerifiedExecutor(
         CoherenceManager& manager,
-        std::size_t coreCount
+        std::size_t coreCount,
+        int initialMemoryValue = 0
     );
 
     void execute(
