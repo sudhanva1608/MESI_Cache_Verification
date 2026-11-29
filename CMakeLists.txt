@@ -26,6 +26,7 @@ target_include_directories(mesi_coherence PUBLIC
 add_library(mesi_verification
     src/verification/invariant_checker.cpp
     src/verification/verified_executor.cpp
+    src/verification/reference_model.cpp
 )
 
 target_include_directories(mesi_verification PUBLIC
@@ -50,6 +51,7 @@ add_executable(mesi_tests
     tests/unit/execution_scheduler_test.cpp
     tests/unit/invariant_checker_test.cpp
     tests/integration/verified_executor_test.cpp
+    tests/unit/reference_model_test.cpp
 )
 target_link_libraries(mesi_tests
     PRIVATE
