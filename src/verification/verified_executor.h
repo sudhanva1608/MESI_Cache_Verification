@@ -1,0 +1,48 @@
+#ifndef VERIFIED_EXECUTOR_H
+#define VERIFIED_EXECUTOR_H
+
+#include <cstddef>
+#include <vector>
+
+#include "invariant_checker.h"
+#include "verification_record.h"
+#include "../simulator/workload_executor.h"
+
+class VerifiedExecutor {
+private:
+    CoherenceManager& manager;
+
+    std::size_t coreCount;
+
+    WorkloadExecutor executor;
+
+    InvariantChecker checker;
+
+    std::vector<VerificationRecord> verificationHistory;
+
+public:
+    VerifiedExecutor(
+        CoherenceManager& manager,
+        std::size_t coreCount
+    );
+
+    void execute(
+        const MemoryOperation& operation
+    );
+
+    void executeWorkload(
+        const std::vector<MemoryOperation>& workload
+    );
+
+    const std::vector<VerificationRecord>&
+        getVerificationHistory() const;
+
+    const std::vector<OperationRecord>&
+        getOperationHistory() const;
+
+    std::size_t getViolationCount() const;
+
+    bool hasViolations() const;
+};
+
+#endif
