@@ -155,16 +155,24 @@ Completed:
 
 The integration maintains separation between the simulator and verification libraries, avoiding circular dependencies.
 
-**Current test status at `fc6b62c`:** 136/136 tests passed.
+**Previous integration test status:** 115/115 tests passed.
+
+**Reported verification test status at `fc6b62c`:** 136/136 tests passed.
 
 ### 8. Current Repository Status
 
 | Branch | Latest Commit | Status |
 |---|---|---|
-| main | fc6b62c | Synchronized |
-| feature/verification-engine | fc6b62c | Synchronized |
+| feature/mesi-simulator | ebcbd2a | Pushed |
+| integration/simulator-verifier | 9d7b7ec | Integration in progress |
+| main (remote) | ad69f6a | Latest remote version |
+| feature/verification-engine | ad69f6a | Pushed |
 
-The verification feature is now integrated into `main`.
+Initial integration checkpoint: `44b3c6c`.
+
+The previous simulator-verifier integration has been merged into main.
+
+Day 8 simulator statistics and the latest verification engine updates are undergoing further integration.
 
 ### 9. Current Limitations
 
@@ -175,8 +183,7 @@ The verification feature is now integrated into `main`.
 
 ### 10. Upcoming Development
 
-- Cache hit and miss tracking
-- Per-core read/write statistics
+- Integrate completed Day 8 cache access statistics
 - Bus transaction metrics
 - Cache invalidation and writeback statistics
 - Metrics aggregation
@@ -184,4 +191,6 @@ The verification feature is now integrated into `main`.
 - Automated experiment execution
 - Performance analysis and visualization
 
-Further invariant checker development, fault injection and violation analysis remain potential follow-up work.
+Further invariant checker development, fault injection and violation analysis will be handled by the collaborating developer.
+
+Simulator metrics, automated experiments and performance analysis will be handled by the simulator developer.

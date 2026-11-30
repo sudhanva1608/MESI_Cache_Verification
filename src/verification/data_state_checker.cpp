@@ -21,7 +21,7 @@ DataStateChecker::checkSnapshot(
     }
     // Multiple Modified owners: ambiguous authority.
     // INV-01 handles this illegal configuration.
-    if (modifiedCount > 1) 
+    if (modifiedCount > 1)
         return violations;
 
     if (actualValue != expectedValue) {
