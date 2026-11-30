@@ -2,9 +2,9 @@
 
 ## Current state
 
-The project is a sequential, multi-address MESI model. `CoherenceManager` handles per-core reads and writes and records bus transactions, including state changes, invalidations, and data. `WorkloadGenerator` produces seeded workloads and `ExecutionScheduler` provides sequential, round-robin, or random interleavings while preserving each core's operation order. `WorkloadExecutor` runs operations and records results and bus-transaction counts.
+The project is a sequential, multi-address MESI model. `CoherenceManager` handles per-core reads and writes and records bus transactions, including state changes, invalidations, and data. It also tracks per-core read/write hits and misses and provides aggregate statistics and rates. `WorkloadGenerator` produces seeded workloads and `ExecutionScheduler` provides sequential, round-robin, or random interleavings while preserving each core's operation order. `WorkloadExecutor` runs operations and records results and bus-transaction counts.
 
-`VerifiedExecutor` runs operations and verifies each completed operation. It compares read results and the accessed address's authoritative cached data against an independent `ReferenceModel`, and checks MESI ownership and shared-copy invariants using a captured snapshot. Verification results are retained per operation, with separate structural and data violations. Plain `WorkloadExecutor` remains available when verification is not needed.
+`VerifiedExecutor` runs operations and verifies each completed operation. It compares reads and cached data against an independent `ReferenceModel`, checks MESI ownership and shared-copy invariants, and validates expected bus actions, requester/remote states, and invalidation records. Its `VerificationScope` can check just the accessed address or all addresses observed so far. Verification results are retained per operation, with separate structural, data, and transition violations. Plain `WorkloadExecutor` remains available when verification is not needed.
 
 The model uses integer addresses and values. Scheduling simulates interleavings but does not execute concurrent threads; cache hierarchy or geometry, replacement, cycle timing, and DRAM are not modeled.
 
@@ -22,8 +22,10 @@ The main development line established the simulator in stages:
 - `14d63d3` — independent logical-memory reference model.
 - `b7313ca` — reference-model read-result verification.
 - `fc6b62c` — authoritative cache-data verification integrated with snapshot checks.
+- `ebcbd2a` — per-core and aggregate cache access statistics.
+- `bbaa530` — all-tracked-address verification and independent protocol-transition checks.
 
-At the current `fc6b62c` revision, local `main`, `feature/verification-engine`, `origin/main`, and `origin/feature/verification-engine` point to the same commit.
+At the current `bbaa530` revision, local `main` and `feature/verification-engine` are aligned with `origin/feature/verification-engine`. Local `main` is one commit ahead of `origin/main` (`fa97568`).
 
 ## Suggested next steps
 
@@ -163,35 +165,27 @@ The integration maintains separation between the simulator and verification libr
 
 | Branch | Latest Commit | Status |
 |---|---|---|
-| feature/mesi-simulator | ebcbd2a | Pushed |
-| integration/simulator-verifier | 9d7b7ec | Integration in progress |
-| main (remote) | ad69f6a | Latest remote version |
-| feature/verification-engine | ad69f6a | Pushed |
+| main | bbaa530 | One local commit ahead of `origin/main` |
+| feature/verification-engine | bbaa530 | Synchronized with its remote |
 
 Initial integration checkpoint: `44b3c6c`.
 
-The previous simulator-verifier integration has been merged into main.
-
-Day 8 simulator statistics and the latest verification engine updates are undergoing further integration.
+The latest global-verification and protocol-transition work is present on both local branches and the feature branch's remote. It has not yet been pushed to `origin/main`.
 
 ### 9. Current Limitations
 
 - Memory operations are executed using simulated interleavings rather than simultaneous hardware-level execution.
-- Automatic structural and authoritative-data verification currently checks the accessed memory address after each successful operation.
+- Automatic structural and authoritative-data verification checks either the accessed address or all tracked addresses, depending on `VerificationScope`.
+- Protocol-transition checks provide independent assertions but do not formally establish complete protocol correctness.
 - Complete protocol correctness has not yet been formally established.
 - Hardware timing and cache eviction behaviour are not currently modelled.
 
 ### 10. Upcoming Development
 
-- Integrate completed Day 8 cache access statistics
-- Bus transaction metrics
-- Cache invalidation and writeback statistics
-- Metrics aggregation
-- Experimental CSV export
-- Automated experiment execution
-- Performance analysis and visualization
-
-Further invariant checker development, fault injection and violation analysis will be handled by the collaborating developer.
+- Bus transaction counters for BusRd, BusRdX, and BusUpgr.
+- Cache invalidation and memory writeback metrics.
+- Metrics aggregation, experiment automation, and CSV export.
+- Fault injection and violation-analysis tests.
 
 Simulator metrics, automated experiments and performance analysis will be handled by the simulator developer.
 
@@ -230,12 +224,22 @@ Simulator metrics, automated experiments and performance analysis will be handle
 - Integration commit: 1a9f828
 - Main merge commit: cd3108d
 
-### Day 9 Objectives
-
-- Bus transaction counters.
-- BusRd, BusRdX and BusUpgr statistics.
-- Cache invalidation counters.
-- Memory writeback statistics.
-- Unit tests for coherence traffic metrics.
-
 Day 8 development and integration completed successfully.
+
+---
+
+## Day 9 — December 1, 2026
+
+### Global and Protocol-Transition Verification
+
+- Added `VerificationScope::AllTrackedAddresses` to verify every address encountered by `VerifiedExecutor`; `AccessedAddress` remains the default.
+- Added `ProtocolTransitionChecker` to validate expected transaction counts and bus actions, requester and remote MESI state changes, and invalidation records.
+- Added global-verification and protocol-transition tests, including malformed invalidation-history cases.
+- Added transition violations to per-operation verification records and violation totals.
+
+**Test status at `bbaa530`:** 166/166 tests passed.
+
+### Repository Checkpoint
+
+- Local `main`: `bbaa530` (one commit ahead of `origin/main`).
+- `feature/verification-engine`: `bbaa530` (synchronized with `origin/feature/verification-engine`).

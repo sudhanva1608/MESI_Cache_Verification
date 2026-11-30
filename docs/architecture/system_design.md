@@ -1,89 +1,93 @@
-# Preliminary System Architecture
+# System Architecture
 
-## High-Level Overview
+## Overview
 
+The project is a sequential C++17 model of multi-core MESI cache coherence. It combines a functional simulator, seeded workload generation and scheduling, access statistics, and an optional verification layer. A memory operation executes synchronously: coherence state changes and invalidations are applied before the operation returns.
 
+The model uses integer addresses and integer values. It is intended for protocol behavior and test development, not as a cycle-accurate or hardware-level simulator.
 
-## Component Architecture
+```text
+Memory operations
+       |
+       v
+WorkloadGenerator ---> ExecutionScheduler
+                              |
+                              v
+                    WorkloadExecutor
+                              |
+                              v
+       CoherenceManager <--> per-core Cache(s)
+              |              MainMemory
+              +--> bus transaction history
+              +--> per-core / aggregate statistics
 
-### 1. Cache Model (src/cache/)
-- **L1Cache**: Private per-core cache (configurable size, associativity, line size)
-- **L2Cache**: Shared/private L2 cache with inclusive/exclusive policies
-- **CacheLine**: Data structure representing a single cache line with MESI state
-- **ReplacementPolicy**: Pluggable policies (LRU, FIFO, Random, PLRU)
+Optional verified execution:
+       VerifiedExecutor
+         |-- WorkloadExecutor
+         |-- ReferenceModel + read/data checks
+         |-- InvariantChecker
+         `-- ProtocolTransitionChecker
+```
 
-**Key Interfaces**:
-- read(address, core_id) -> (data, latency)
-- write(address, data, core_id) -> latency
-- snoop(address, transaction_type) -> snoop_response
-- get_state(address) -> MESI_STATE
+## Components
 
-### 2. Coherence Protocol (src/coherence/)
-- **MESIStateMachine**: Implements Modified/Exclusive/Shared/Invalid transitions
-- **TransactionManager**: Handles BusRd, BusRdX, BusUpgr, Flush, FlushOpt
-- **SnoopFilter**: Optional directory-based optimization
-- **ProtocolChecker**: Validates protocol invariants at runtime
+### Cache and coherence model
 
-**MESI State Transitions** (preliminary):
+`src/cache/` contains `Cache`, `CacheLine`, and `CacheStatistics`. Each core has a private cache with one cache line per integer address; this model does not impose capacity, line size, or replacement behavior. The statistics track per-core read/write hits and misses and expose aggregate totals and hit/miss rates.
 
+`src/coherence/` contains the MESI states, transition helpers, and `CoherenceManager`. The manager owns the per-core caches and `MainMemory`. It provides backward-compatible single-address operations and address-based `read` and `write` operations. Its modeled bus actions are:
 
-### 3. Simulation Engine (src/simulator/)
-- **CycleAccurateSimulator**: Event-driven simulation with cycle counting
-- **CoreModel**: Simplified core issuing memory operations
-- **Interconnect**: Bus or crossbar model with arbitration
-- **EventQueue**: Priority queue for simulation events
-- **StatisticsCollector**: Tracks hits, misses, coherence transactions, latency
+| Requester state and operation | Modeled action | Result |
+|---|---|---|
+| Invalid read | `BusRd` | Load data and enter Shared if another valid copy exists; otherwise Exclusive |
+| Invalid write | `BusRdX` | Invalidate other valid copies and enter Modified |
+| Shared write | `BusUpgr` | Invalidate other valid copies and enter Modified |
+| Exclusive or Modified write | None | Update locally and remain Modified |
 
-**Configuration Parameters**:
-- Number of cores (1-64)
-- Cache hierarchy (L1 only, L1+L2, L1+L2+L3)
-- Cache sizes, associativities, line sizes
-- Interconnect type (bus, crossbar, mesh)
-- Coherence protocol (MESI, MOESI, MESIF - extensible)
+When a read finds a Modified remote copy, the manager writes its data back to memory and downgrades that copy to Shared. Writes invalidate matching-address copies synchronously. Each bus transaction records its sequence, requester, address, action, state/data changes, and affected or invalidated cores.
 
-### 4. Test Generator (src/simulator/test_generator.py - planned)
-- **LitmusTestGenerator**: Standard litmus tests (MP, SB, LB, IRIW, etc.)
-- **RandomTestGenerator**: Random concurrent access patterns
-- **DirectedTestGenerator**: Targeted tests for specific state transitions
-- **ModelCheckTestGenerator**: Tests derived from model checking
+### Workload and execution
 
-### 5. Verification Engine (planned)
-- **BoundedModelChecker**: SAT/SMT-based bounded verification
-- **InvariantChecker**: Runtime assertion of coherence invariants
-- **CounterexampleAnalyzer**: Minimizes and classifies failures
-- **RegressionTracker**: Compares results across versions
+`src/simulator/` defines memory operations and their execution records. `WorkloadGenerator` creates reproducible workloads from a seed, with Random, ReadIntensive, WriteIntensive, Hotspot, PrivateAddress, and PingPong patterns. `ExecutionScheduler` supports Sequential, RoundRobin, and Random ordering. Round-robin and random schedules preserve the original operation order for each core; random scheduling is seedable.
 
-## Data Flow
+`WorkloadExecutor` applies operations through `CoherenceManager` and records per-operation read results and bus-transaction counts. These components model ordered interleavings only; they do not run simultaneous processor threads.
 
+### Verification
 
+`src/verification/` implements the optional verified-execution path:
 
-## Configuration System
+- `ReferenceModel` tracks expected memory values independently of the simulator.
+- `DataStateChecker` compares cached values and authoritative memory-visible state to the reference.
+- `InvariantChecker` checks MESI ownership exclusivity, Shared-copy agreement, and clean-data consistency.
+- `ProtocolTransitionChecker` checks expected bus transaction counts/actions, requester and remote state changes, and invalidation records against before/after snapshots and operation history.
+- `VerifiedExecutor` wraps workload execution, captures snapshots, performs these checks, and retains per-operation structural, data, and transition violations.
 
-Global configuration via config/simulator.yaml:
+`VerificationScope::AccessedAddress` (the default) checks the operation's address. `VerificationScope::AllTrackedAddresses` checks the accessed address plus addresses encountered earlier by that verified executor. Verification is synchronous and reports violations in history; it does not roll back simulator operations.
 
+## Data flow
 
-## Extensibility Points
+1. A workload is generated, supplied directly, or reordered by an `ExecutionScheduler`.
+2. `WorkloadExecutor` (or `VerifiedExecutor`) executes each operation through the `CoherenceManager`.
+3. The manager updates cache and memory state, applies required invalidations, updates statistics, and appends any bus transaction record.
+4. With `VerifiedExecutor`, the pre-operation snapshot, operation record, transaction history, and post-operation snapshot are checked against the reference model and MESI transition rules.
+5. A `VerificationRecord` stores any violations for that operation.
 
-1. **New coherence protocols**: Implement CoherenceProtocol interface
-2. **New cache models**: Extend BaseCache class
-3. **New interconnects**: Implement Interconnect interface
-4. **New test generators**: Extend TestGenerator base class
-5. **New verification backends**: Plug into VerificationEngine
+## Build and tests
 
-## Assumptions and Constraints
+CMake builds `mesi_coherence` and `mesi_verification`; the latter links against the simulator library. GoogleTest unit and integration tests are built as `mesi_tests`.
 
-- **Assumption**: Single-threaded simulation (event-driven), not cycle-parallel
-- **Constraint**: Memory model assumes sequential consistency unless relaxed model added
-- **Assumption**: No analog/timing effects (pure digital logic simulation)
-- **Constraint**: Maximum 64 cores due to state space complexity
+```bash
+cmake -S . -B build
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
 
-## Open Design Questions
+The suite covers MESI behavior, transaction history, cache statistics, workload generation and scheduling, reference-model checks, global verification, and protocol transitions.
 
-1. Should simulator support relaxed memory models (TSO, RMO)?
-2. Directory-based vs. snooping-based coherence - which to prioritize?
-3. Integration with formal tools (murphi, nuXmv, CBMC)?
-4. Trace format compatibility with existing tools (gem5, PIN)?
-5. GPU acceleration for simulation?
+## Scope and limitations
 
----
-*This is a preliminary design document. All architecture decisions are subject to change during implementation.*
+- Sequential functional execution; no true concurrent cores or event/cycle timing.
+- No configurable cache capacity, associativity, line size, replacement, or eviction.
+- No multi-level cache hierarchy, modeled interconnect/arbitration, or DRAM behavior.
+- Only MESI is implemented; other coherence protocols and formal model checking are not part of the current system.
+- Transition and invariant checking provides test-time evidence, not a formal proof of protocol correctness.
