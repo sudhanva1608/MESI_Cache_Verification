@@ -6,6 +6,8 @@
 
 #include "../coherence/mesi_state.h"
 
+class CoherenceManager;
+
 struct CacheLineSnapshot {
     std::size_t coreId;
     MESIState state;
@@ -17,5 +19,11 @@ struct AddressSnapshot {
     int memoryValue;
     std::vector<CacheLineSnapshot> cacheLines;
 };
+
+AddressSnapshot captureSnapshot(
+    const CoherenceManager& manager,
+    std::size_t coreCount,
+    int address
+);
 
 #endif

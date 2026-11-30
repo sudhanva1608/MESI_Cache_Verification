@@ -2,9 +2,11 @@
 
 ## Current state
 
-The project is a sequential, multi-address MESI model. `CoherenceManager` handles per-core reads and writes and records bus transactions, including state changes, invalidations, and data. `WorkloadGenerator` produces seeded read/write sequences; `WorkloadExecutor` runs them and records operation results and bus-transaction counts. `InvariantChecker` can check a cache snapshot (or capture one address from the manager) for Modified/Exclusive ownership conflicts, inconsistent Shared copies, and clean cache data that differs from main memory.
+The project is a sequential, multi-address MESI model. `CoherenceManager` handles per-core reads and writes and records bus transactions, including state changes, invalidations, and data. `WorkloadGenerator` produces seeded workloads and `ExecutionScheduler` provides sequential, round-robin, or random interleavings while preserving each core's operation order. `WorkloadExecutor` runs operations and records results and bus-transaction counts.
 
-The invariant checker is a standalone verification component: workload execution does not currently invoke it automatically. The model uses integer addresses and values; it does not simulate concurrent threads, cache hierarchy or geometry, replacement, cycle timing, or DRAM.
+`VerifiedExecutor` runs operations and verifies each completed operation. It compares read results and the accessed address's authoritative cached data against an independent `ReferenceModel`, and checks MESI ownership and shared-copy invariants using a captured snapshot. Verification results are retained per operation, with separate structural and data violations. Plain `WorkloadExecutor` remains available when verification is not needed.
+
+The model uses integer addresses and values. Scheduling simulates interleavings but does not execute concurrent threads; cache hierarchy or geometry, replacement, cycle timing, and DRAM are not modeled.
 
 ## History from `git log`
 
@@ -15,13 +17,18 @@ The main development line established the simulator in stages:
 - `f429789` — coherence manager and transaction history.
 - `9da1989` — multi-address coherence support and expanded tests.
 - `f4f430f` — automated workload generation and execution history.
+- `5ecb847` — workload patterns, scheduling policies, and integration tests.
+- `22e2d6e` — automatic MESI invariant checking through `VerifiedExecutor`.
+- `14d63d3` — independent logical-memory reference model.
+- `b7313ca` — reference-model read-result verification.
+- `fc6b62c` — authoritative cache-data verification integrated with snapshot checks.
 
-The `feature/verification-engine` work added the snapshot-based invariant checker and its unit tests in `d059dc8`. The local `main` and `feature/verification-engine` refs currently point to that commit; `origin/main` points to `13c9324`, before the checker commit. Confirm branch status before integrating or publishing changes.
+At the current `fc6b62c` revision, local `main`, `feature/verification-engine`, `origin/main`, and `origin/feature/verification-engine` point to the same commit.
 
 ## Suggested next steps
 
-1. Add workload-level tests that check invariants after operations, including across multiple addresses and seeded sequences; keep invariant checking optional or test-driven rather than silently changing simulator behavior.
-2. Add an independent reference model or transition-table-driven tests to compare expected MESI state/data after generated operations.
+1. Add fault-injection and recovery tests to demonstrate that each verification category catches independently corrupted state and data.
+2. Expand generated-workload verification across multiple addresses and scheduling policies, retaining seeds and operation histories for reproducible failures.
 3. Consider concurrency, cache geometry, or timing only when those are explicit project requirements; they are outside the current model's scope.
 
 ## Build and test
@@ -142,33 +149,41 @@ Completed:
 - Enabled automatic invariant checking after each successfully executed memory operation.
 - Added verification history and violation counting.
 - Tested automatic verification using large-scale workloads.
+- Added an independent logical-memory `ReferenceModel` to verify read results.
+- Added authoritative cache-data checks against the reference model after each operation, alongside the structural MESI checks.
+- Captured each accessed address once and used that snapshot for both structural and data-state verification.
 
 The integration maintains separation between the simulator and verification libraries, avoiding circular dependencies.
 
-**Integration test status:** 115 passing tests confirmed. Additional scheduling and constructor validation tests were introduced, with an expected total of 120 tests pending final confirmation.
+**Previous integration test status:** 115/115 tests passed.
+
+**Reported verification test status at `fc6b62c`:** 136/136 tests passed.
 
 ### 8. Current Repository Status
 
 | Branch | Latest Commit | Status |
 |---|---|---|
-| feature/mesi-simulator | 5ecb847 | Pushed |
-| integration/simulator-verifier | 22e2d6e | Pushed |
+| feature/mesi-simulator | ebcbd2a | Pushed |
+| integration/simulator-verifier | 9d7b7ec | Integration in progress |
+| main (remote) | ad69f6a | Latest remote version |
+| feature/verification-engine | ad69f6a | Pushed |
 
-Merge checkpoint: `44b3c6c`
+Initial integration checkpoint: `44b3c6c`.
 
-Both development branches are synchronized with GitHub. The integration branch has not yet been merged into main.
+The previous simulator-verifier integration has been merged into main.
+
+Day 8 simulator statistics and the latest verification engine updates are undergoing further integration.
 
 ### 9. Current Limitations
 
 - Memory operations are executed using simulated interleavings rather than simultaneous hardware-level execution.
-- Automatic invariant verification currently checks the accessed memory address after each successful operation.
+- Automatic structural and authoritative-data verification currently checks the accessed memory address after each successful operation.
 - Complete protocol correctness has not yet been formally established.
 - Hardware timing and cache eviction behaviour are not currently modelled.
 
 ### 10. Upcoming Development
 
-- Cache hit and miss tracking
-- Per-core read/write statistics
+- Integrate completed Day 8 cache access statistics
 - Bus transaction metrics
 - Cache invalidation and writeback statistics
 - Metrics aggregation
@@ -177,3 +192,5 @@ Both development branches are synchronized with GitHub. The integration branch h
 - Performance analysis and visualization
 
 Further invariant checker development, fault injection and violation analysis will be handled by the collaborating developer.
+
+Simulator metrics, automated experiments and performance analysis will be handled by the simulator developer.
