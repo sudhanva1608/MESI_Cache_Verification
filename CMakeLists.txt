@@ -32,6 +32,7 @@ add_executable(mesi_tests
     tests/unit/workload_generator_test.cpp
     tests/integration/workload_integration_test.cpp
     tests/unit/execution_scheduler_test.cpp
+    tests/unit/cache_statistics_test.cpp
 )
 
 target_link_libraries(mesi_tests

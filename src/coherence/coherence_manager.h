@@ -1,3 +1,4 @@
+
 #ifndef COHERENCE_MANAGER_H
 #define COHERENCE_MANAGER_H
 
@@ -5,6 +6,7 @@
 #include <cstddef>
 
 #include "../cache/cache.h"
+#include "../cache/cache_statistics.h"
 #include "../simulator/main_memory.h"
 
 struct CacheStateChange {
@@ -33,6 +35,7 @@ struct BusTransaction {
 class CoherenceManager {
 private:
     std::vector<Cache> caches;
+    std::vector<CacheStatistics> coreStatistics;
     MainMemory memory;
 
     std::vector<BusTransaction> transactionHistory;
@@ -53,6 +56,10 @@ public:
     void write(std::size_t coreId, int address, int value);
 
     const Cache& getCache(std::size_t coreId) const;
+    const CacheStatistics&
+    getCoreStatistics(std::size_t coreId) const;
+
+CacheStatistics getTotalStatistics() const;
 
     int readMemory() const;
     int readMemory(int address) const;
