@@ -3,12 +3,19 @@
 
 #include <cstddef>
 #include <vector>
+#include <set>
 
 #include "invariant_checker.h"
 #include "reference_model.h"
 #include "verification_record.h"
 #include "../simulator/workload_executor.h"
 #include "data_state_checker.h"
+#include "protocol_transition_checker.h"
+
+enum class VerificationScope {
+    AccessedAddress,
+    AllTrackedAddresses
+};
 
 class VerifiedExecutor {
 private:
@@ -19,12 +26,17 @@ private:
     ReferenceModel reference;
     DataStateChecker dataChecker;
     std::vector<VerificationRecord> verificationHistory;
+    VerificationScope scope;
+    std::set<int> trackedAddresses{0};
+    ProtocolTransitionChecker transitionChecker;
 
 public:
     VerifiedExecutor(
         CoherenceManager& manager,
         std::size_t coreCount,
-        int initialMemoryValue = 0
+        int initialMemoryValue = 0,
+        VerificationScope scope =
+            VerificationScope::AccessedAddress
     );
 
     void execute(

@@ -5,11 +5,13 @@
 VerifiedExecutor::VerifiedExecutor(
     CoherenceManager& manager,
     std::size_t coreCount,
-    int initialMemoryValue
+    int initialMemoryValue,
+    VerificationScope scope
 ) : manager(manager),
     coreCount(coreCount),
     executor(manager),
-    reference(initialMemoryValue) {
+    reference(initialMemoryValue),
+    scope(scope) {
 
     if (coreCount == 0) {
         throw std::invalid_argument(
@@ -34,14 +36,23 @@ VerifiedExecutor::VerifiedExecutor(
 void VerifiedExecutor::execute(
     const MemoryOperation& operation
 ) {
+    // Capture state before execution.
+    AddressSnapshot before = captureSnapshot(
+        manager,
+        coreCount,
+        operation.address
+    );
+
     executor.execute(operation);
+
+    trackedAddresses.insert(operation.address);
 
     const auto& record =
         executor.getOperationHistory().back();
 
     std::vector<DataViolation> dataViolations;
 
-    // Step 1: Reference model and read-result verification
+    // Reference model and read-result verification.
     if (operation.operation == Operation::Write) {
 
         reference.write(
@@ -64,7 +75,7 @@ void VerifiedExecutor::execute(
 
         if (expectedValue != actualValue) {
 
-            dataViolations.push_back(DataViolation{
+            dataViolations.push_back({
                 operation.coreId,
                 operation.address,
                 expectedValue,
@@ -74,37 +85,85 @@ void VerifiedExecutor::execute(
         }
     }
 
-    // Step 2: Capture the simulator state once
-    AddressSnapshot snapshot = captureSnapshot(
+    // Capture state after execution.
+    AddressSnapshot after = captureSnapshot(
         manager,
         coreCount,
         operation.address
     );
 
-    // Step 3: Verify structural invariants
-    auto violations = checker.checkSnapshot(snapshot);
+    // Verify protocol transitions.
+    auto transitionViolations =
+        transitionChecker.checkTransition(
+            before,
+            after,
+            record,
+            manager.getTransactionHistory()
+        );
 
-    // Step 4: Verify authoritative data
-    auto stateViolations = dataChecker.checkSnapshot(
-        snapshot,
-        reference
-    );
+    // Structural and authoritative-data verification.
+    std::vector<InvariantViolation> violations;
 
-    // Step 5: Combine both categories of data violations
-    dataViolations.insert(
-        dataViolations.end(),
-        stateViolations.begin(),
-        stateViolations.end()
-    );
+    auto verifySnapshot =
+        [&](const AddressSnapshot& snapshot) {
 
-    // Step 6: Store verification results
+        auto structuralViolations =
+            checker.checkSnapshot(snapshot);
+
+        auto stateViolations =
+            dataChecker.checkSnapshot(
+                snapshot,
+                reference
+            );
+
+        violations.insert(
+            violations.end(),
+            structuralViolations.begin(),
+            structuralViolations.end()
+        );
+
+        dataViolations.insert(
+            dataViolations.end(),
+            stateViolations.begin(),
+            stateViolations.end()
+        );
+    };
+
+    if (scope == VerificationScope::AccessedAddress) {
+
+        verifySnapshot(after);
+
+    } else {
+
+        for (int address : trackedAddresses) {
+
+            if (address == operation.address) {
+
+                verifySnapshot(after);
+
+            } else {
+
+                verifySnapshot(
+                    captureSnapshot(
+                        manager,
+                        coreCount,
+                        address
+                    )
+                );
+            }
+        }
+    }
+
+    // Record all three categories of violations.
     verificationHistory.push_back({
         record.sequenceNumber,
         operation,
         violations,
-        dataViolations
+        dataViolations,
+        transitionViolations
     });
 }
+
 void VerifiedExecutor::executeWorkload(
     const std::vector<MemoryOperation>& workload
 ) {
@@ -130,6 +189,7 @@ std::size_t VerifiedExecutor::getViolationCount() const {
     for (const auto& record : verificationHistory) {
         count += record.violations.size();
         count += record.dataViolations.size();
+        count += record.transitionViolations.size();
     }
 
     return count;

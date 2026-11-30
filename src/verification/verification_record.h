@@ -6,6 +6,7 @@
 #include <optional>
 
 #include "invariant_checker.h"
+#include "protocol_transition_checker.h"
 #include "../simulator/memory_operation.h"
 
 enum class DataViolationType{
@@ -27,10 +28,12 @@ struct VerificationRecord {
     MemoryOperation operation;
     std::vector<InvariantViolation> violations;
     std::vector<DataViolation> dataViolations;
+    std::vector<TransitionViolation> transitionViolations;
 
     bool passed() const {
         return violations.empty() &&
-               dataViolations.empty();
+               dataViolations.empty() &&
+                transitionViolations.empty();
     }
 };
 
