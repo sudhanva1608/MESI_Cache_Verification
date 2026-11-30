@@ -194,3 +194,48 @@ Day 8 simulator statistics and the latest verification engine updates are underg
 Further invariant checker development, fault injection and violation analysis will be handled by the collaborating developer.
 
 Simulator metrics, automated experiments and performance analysis will be handled by the simulator developer.
+
+---
+
+## Day 8 — November 30, 2026
+
+### Cache Access Statistics
+
+- Implemented per-core and global cache statistics.
+- Added read hit, read miss, write hit and write miss counters.
+- Implemented cache hit and miss rate calculations.
+- Added weighted global statistics aggregation.
+- Implemented 15 additional unit tests.
+
+### Verification Engine Integration
+
+- Integrated independent logical-memory reference model.
+- Integrated authoritative cache-data verification.
+- Preserved snapshot-based MESI invariant checking.
+- Resolved DEVELOPMENT.md and CMakeLists.txt merge conflicts.
+- Successfully merged pull request #7 into main.
+
+### Test Results
+
+| Configuration | Passed | Failed |
+|---|---:|---:|
+| Simulator | 115 | 0 |
+| Updated verification integration | 136 | 0 |
+| Final combined integration | 151 | 0 |
+| Main branch validation | 151 | 0 |
+
+### Repository Checkpoints
+
+- Simulator commit: ebcbd2a
+- Integration commit: 1a9f828
+- Main merge commit: cd3108d
+
+### Day 9 Objectives
+
+- Bus transaction counters.
+- BusRd, BusRdX and BusUpgr statistics.
+- Cache invalidation counters.
+- Memory writeback statistics.
+- Unit tests for coherence traffic metrics.
+
+Day 8 development and integration completed successfully.
