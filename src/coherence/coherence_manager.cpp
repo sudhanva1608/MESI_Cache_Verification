@@ -6,7 +6,8 @@
 CoherenceManager::CoherenceManager(
     std::size_t coreCount,
     int initialMemoryValue
-) : caches(coreCount) {
+) : caches(coreCount),
+    coreStatistics(coreCount)  {
 
     if (coreCount == 0) {
         throw std::invalid_argument(
@@ -59,12 +60,16 @@ int CoherenceManager::read(
     int dataBefore = requesterLine.data;
 
     // Cache hit.
-    if (requesterLine.isValid()) {
-        return requesterLine.data;
-    }
+if (requesterLine.state != MESIState::Invalid) {
 
+    coreStatistics[coreId].readHits++;
+
+    return requesterLine.data;
+}
+
+coreStatistics[coreId].readMisses++;
     bool sharedCopyExists = false;
-    int latestData = memory.read(address);
+	    int latestData = memory.read(address);
 
     std::vector<CacheStateChange> affectedCores;
 
@@ -172,6 +177,14 @@ void CoherenceManager::write(
 
     CacheLine& requesterLine =
         caches[coreId].getLine(address);
+    if (requesterLine.state == MESIState::Invalid) {
+
+    coreStatistics[coreId].writeMisses++;
+
+} else {
+
+    coreStatistics[coreId].writeHits++;
+}
 
     MESIState stateBefore = requesterLine.state;
     int dataBefore = requesterLine.data;
@@ -257,4 +270,30 @@ void CoherenceManager::write(
 const std::vector<BusTransaction>&
 CoherenceManager::getTransactionHistory() const {
     return transactionHistory;
+}
+const CacheStatistics&
+CoherenceManager::getCoreStatistics(
+    std::size_t coreId
+) const {
+
+    validateCoreId(coreId);
+
+    return coreStatistics[coreId];
+}
+
+CacheStatistics
+CoherenceManager::getTotalStatistics() const {
+
+    CacheStatistics total;
+
+    for (const auto& stats : coreStatistics) {
+
+        total.readHits += stats.readHits;
+        total.readMisses += stats.readMisses;
+
+        total.writeHits += stats.writeHits;
+        total.writeMisses += stats.writeMisses;
+    }
+
+    return total;
 }

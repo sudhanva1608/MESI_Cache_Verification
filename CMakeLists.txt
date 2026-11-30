@@ -56,6 +56,7 @@ add_executable(mesi_tests
     tests/unit/reference_model_test.cpp
     tests/unit/data_verification_test.cpp
     tests/unit/data_state_checker_test.cpp
+    tests/unit/cache_statistics_test.cpp
 )
 target_link_libraries(mesi_tests
     PRIVATE
