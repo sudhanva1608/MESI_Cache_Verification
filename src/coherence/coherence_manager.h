@@ -8,7 +8,7 @@
 #include "../cache/cache.h"
 #include "../cache/cache_statistics.h"
 #include "../simulator/main_memory.h"
-
+#include "coherence_statistics.h"
 struct CacheStateChange {
     std::size_t coreId;
     MESIState stateBefore;
@@ -36,6 +36,7 @@ class CoherenceManager {
 private:
     std::vector<Cache> caches;
     std::vector<CacheStatistics> coreStatistics;
+    CoherenceStatistics coherenceStatistics;
     MainMemory memory;
 
     std::vector<BusTransaction> transactionHistory;
@@ -59,7 +60,9 @@ public:
     const CacheStatistics&
     getCoreStatistics(std::size_t coreId) const;
 
-CacheStatistics getTotalStatistics() const;
+    CacheStatistics getTotalStatistics() const;
+    const CoherenceStatistics&
+    getCoherenceStatistics() const;
 
     int readMemory() const;
     int readMemory(int address) const;

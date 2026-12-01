@@ -95,6 +95,7 @@ coreStatistics[coreId].readMisses++;
 
             // Write back modified data.
             memory.write(address, latestData);
+            coherenceStatistics.writebackCount++;
 
             MESIState otherStateBefore = otherLine.state;
             otherLine.state = MESIState::Shared;
@@ -155,6 +156,7 @@ coreStatistics[coreId].readMisses++;
         {},
         affectedCores
     });
+    coherenceStatistics.busRdCount++;
 
     return requesterLine.data;
 }
@@ -233,7 +235,7 @@ void CoherenceManager::write(
 
             invalidatedCores.push_back(i);
             otherLine.state = MESIState::Invalid;
-
+            coherenceStatistics.invalidationCount++;
             affectedCores.push_back({
                 i,
                 otherStateBefore,
@@ -264,6 +266,11 @@ void CoherenceManager::write(
             invalidatedCores,
             affectedCores
         });
+        if (action == CoherenceAction::BusRdX) {
+            coherenceStatistics.busRdXCount++;
+        } else if (action == CoherenceAction::BusUpgr) {
+            coherenceStatistics.busUpgrCount++;
+        }
     }
 }
 
@@ -296,4 +303,8 @@ CoherenceManager::getTotalStatistics() const {
     }
 
     return total;
+}
+const CoherenceStatistics&
+CoherenceManager::getCoherenceStatistics() const {
+    return coherenceStatistics;
 }
