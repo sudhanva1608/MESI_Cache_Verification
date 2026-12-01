@@ -243,3 +243,61 @@ Day 8 development and integration completed successfully.
 
 - Local `main`: `bbaa530` (one commit ahead of `origin/main`).
 - `feature/verification-engine`: `bbaa530` (synchronized with `origin/feature/verification-engine`).
+
+---
+
+## Day 9 — December 1, 2026
+
+### Branch Synchronization
+
+- Synchronized simulator branch with the latest main.
+- Integrated global address verification.
+- Integrated independent MESI protocol transition assertions.
+- Established a baseline of 172 passing tests.
+- Completed synchronization without merge conflicts.
+
+### Coherence Traffic Statistics
+
+- Implemented CoherenceStatistics structure.
+- Added BusRd, BusRdX and BusUpgr counters.
+- Implemented total bus transaction calculation.
+- Added cache invalidation tracking.
+- Added memory writeback tracking.
+- Exposed statistics through getCoherenceStatistics().
+- Preserved existing MESI protocol behaviour.
+
+### Testing and Validation
+
+- Implemented 17 additional unit tests.
+- Validated individual bus transaction counters.
+- Validated single and multiple cache invalidations.
+- Validated dirty-data writebacks.
+- Verified multi-address isolation.
+- Cross-checked counters against transaction history.
+- Validated large ping-pong and private-address workloads.
+- Verified backward compatibility.
+
+### Test Results
+
+| Checkpoint | Passing Tests |
+|---|---:|
+| Initial synchronized baseline | 172 |
+| Basic statistics tests | 177 |
+| Advanced statistics tests | 184 |
+| Final validation | 189 |
+
+All 189 tests passed before final formatting cleanup.
+
+### Model Limitations
+
+- Traffic metrics represent simulated coherence events.
+- Full-value overwrite operations do not write back
+  invalidated Modified copies in the current model.
+- Physical hardware timing and cache eviction are not modelled.
+
+### Day 10 Objectives
+
+- Implement centralized MetricsCollector.
+- Aggregate cache access and coherence traffic statistics.
+- Generate structured workload execution summaries.
+- Validate metrics consistency across workloads.

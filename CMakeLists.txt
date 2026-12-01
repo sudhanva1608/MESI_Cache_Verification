@@ -60,6 +60,7 @@ add_executable(mesi_tests
     tests/unit/cache_statistics_test.cpp
     tests/unit/global_verification_test.cpp
     tests/unit/protocol_transition_checker_test.cpp
+    tests/unit/coherence_statistics_test.cpp
 )
 target_link_libraries(mesi_tests
     PRIVATE
