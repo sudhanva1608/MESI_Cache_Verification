@@ -47,7 +47,7 @@ private:
 public:
     CoherenceManager(std::size_t coreCount,
                      int initialMemoryValue = 0);
-
+    std::size_t getCoreCount() const;
     // Existing single-address interface
     int read(std::size_t coreId);
     void write(std::size_t coreId, int value);
