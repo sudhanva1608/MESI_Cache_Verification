@@ -308,3 +308,6 @@ const CoherenceStatistics&
 CoherenceManager::getCoherenceStatistics() const {
     return coherenceStatistics;
 }
+std::size_t CoherenceManager::getCoreCount() const {
+    return caches.size();
+}

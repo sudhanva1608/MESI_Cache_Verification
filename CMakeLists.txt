@@ -16,6 +16,7 @@ add_library(mesi_coherence
     src/simulator/workload_executor.cpp
     src/simulator/workload_generator.cpp
     src/simulator/execution_scheduler.cpp
+    src/metrics/metrics_collector.cpp
 )
 
 target_include_directories(mesi_coherence PUBLIC
@@ -61,6 +62,7 @@ add_executable(mesi_tests
     tests/unit/global_verification_test.cpp
     tests/unit/protocol_transition_checker_test.cpp
     tests/unit/coherence_statistics_test.cpp
+    tests/unit/metrics_collector_test.cpp
 )
 target_link_libraries(mesi_tests
     PRIVATE

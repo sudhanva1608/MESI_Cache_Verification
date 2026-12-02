@@ -301,3 +301,62 @@ All 189 tests passed before final formatting cleanup.
 - Aggregate cache access and coherence traffic statistics.
 - Generate structured workload execution summaries.
 - Validate metrics consistency across workloads.
+## Day 10 — Experiment Metrics Collection and Validation
+
+**Date:** December 2, 2026
+
+### Objectives
+
+- Synchronize the simulator branch with main.
+- Implement centralized experiment metrics collection.
+- Collect global and per-core cache statistics.
+- Collect coherence traffic statistics.
+- Implement normalized performance metrics.
+- Validate metrics using unit tests and large workloads.
+
+### Implementation
+
+- Added `ExperimentMetrics` to represent independent statistics snapshots.
+- Added `MetricsCollector` with a static collection function.
+- Added `getCoreCount()` to `CoherenceManager`.
+- Reused existing cache and coherence statistics without duplicating counters.
+- Implemented bus transactions per access, invalidations per transaction, and writebacks per transaction.
+- Added zero-denominator handling.
+
+### Testing Results
+
+| Metric | Result |
+|---|---:|
+| Baseline tests | 189 |
+| New tests | 10 |
+| Total passing tests | 199 |
+| Failed tests | 0 |
+
+### Workload Validation
+
+| Metric | Private Address | Ping-Pong |
+|---|---:|---:|
+| CPU cores | 4 | 2 |
+| Memory accesses | 10000 | 10000 |
+| Cache hits | 9996 | 0 |
+| Cache misses | 4 | 10000 |
+| Cache hit rate | 99.96% | 0% |
+| Bus transactions | 4 | 10000 |
+| Invalidations | 0 | 9999 |
+| Transactions per access | 0.0004 | 1.0 |
+
+### Design Decisions and Limitations
+
+- Metrics are stored by value to preserve snapshot independence.
+- Undefined ratios with zero denominators return 0.0.
+- Statistics represent simulated protocol activity rather than physical hardware performance.
+- The simulator currently does not model cache capacity, eviction or hardware timing.
+- Workload validation uses sequentially executed memory operations.
+- Future controlled experiments should use identical core counts when comparing workload patterns.
+
+### Day 11 Objectives
+
+- Implement CSV metrics export.
+- Develop automated experiment execution.
+- Record experiment configurations and workload parameters.
+- Enable reproducible performance comparisons.
