@@ -56,6 +56,8 @@ public:
     std::size_t getViolationCount() const;
 
     bool hasViolations() const;
+
+    const ReferenceModel& getReferenceModel() const;
 };
 
 #endif

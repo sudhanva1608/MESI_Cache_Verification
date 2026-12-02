@@ -198,3 +198,8 @@ std::size_t VerifiedExecutor::getViolationCount() const {
 bool VerifiedExecutor::hasViolations() const {
     return getViolationCount() > 0;
 }
+
+const ReferenceModel&
+VerifiedExecutor::getReferenceModel() const {
+    return reference;
+}

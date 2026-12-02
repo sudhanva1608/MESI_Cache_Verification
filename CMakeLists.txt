@@ -31,6 +31,9 @@ add_library(mesi_verification
     src/verification/cache_snapshot.cpp
     src/verification/data_state_checker.cpp
     src/verification/protocol_transition_checker.cpp
+    src/verification/schedule_explorer.cpp
+    src/verification/state_space_explorer.cpp
+    src/verification/state_signature.cpp
 )
 
 target_include_directories(mesi_verification PUBLIC
@@ -60,9 +63,12 @@ add_executable(mesi_tests
     tests/unit/data_state_checker_test.cpp
     tests/unit/cache_statistics_test.cpp
     tests/unit/global_verification_test.cpp
+    tests/unit/schedule_explorer_test.cpp
     tests/unit/protocol_transition_checker_test.cpp
     tests/unit/coherence_statistics_test.cpp
     tests/unit/metrics_collector_test.cpp
+    tests/unit/state_space_explorer_test.cpp
+    tests/unit/state_signature_test.cpp
 )
 target_link_libraries(mesi_tests
     PRIVATE
