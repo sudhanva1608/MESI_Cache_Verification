@@ -24,8 +24,10 @@ The main development line established the simulator in stages:
 - `fc6b62c` — authoritative cache-data verification integrated with snapshot checks.
 - `ebcbd2a` — per-core and aggregate cache access statistics.
 - `bbaa530` — all-tracked-address verification and independent protocol-transition checks.
+- `5c53dcd` — experiment metrics collection and normalized workload metrics.
+- `faeb04a` — bounded systematic schedule exploration and canonical state signatures.
 
-At the current `bbaa530` revision, local `main` and `feature/verification-engine` are aligned with `origin/feature/verification-engine`. Local `main` is one commit ahead of `origin/main` (`fa97568`).
+At the current `faeb04a` revision, `feature/verification-engine` is one commit ahead of its remote (`origin/feature/verification-engine` at `886650c`). Local `main` and `origin/main` are at `886650c`.
 
 ## Suggested next steps
 
@@ -165,12 +167,12 @@ The integration maintains separation between the simulator and verification libr
 
 | Branch | Latest Commit | Status |
 |---|---|---|
-| main | bbaa530 | One local commit ahead of `origin/main` |
-| feature/verification-engine | bbaa530 | Synchronized with its remote |
+| main | 886650c | Synchronized with `origin/main` |
+| feature/verification-engine | faeb04a | One local commit ahead of its remote |
 
 Initial integration checkpoint: `44b3c6c`.
 
-The latest global-verification and protocol-transition work is present on both local branches and the feature branch's remote. It has not yet been pushed to `origin/main`.
+The latest schedule-exploration work is on `feature/verification-engine` and has not yet been pushed. The main and feature branches share the prior `886650c` integration point.
 
 ### 9. Current Limitations
 
@@ -185,7 +187,7 @@ The latest global-verification and protocol-transition work is present on both l
 - Bus transaction counters for BusRd, BusRdX, and BusUpgr.
 - Cache invalidation and memory writeback metrics.
 - Metrics aggregation, experiment automation, and CSV export.
-- Fault injection and violation-analysis tests.
+- Further schedule exploration and counterexample analysis.
 
 Simulator metrics, automated experiments and performance analysis will be handled by the simulator developer.
 
@@ -354,9 +356,28 @@ All 189 tests passed before final formatting cleanup.
 - Workload validation uses sequentially executed memory operations.
 - Future controlled experiments should use identical core counts when comparing workload patterns.
 
-### Day 11 Objectives
+### Day 11 Objectives (planned at Day 10)
 
 - Implement CSV metrics export.
 - Develop automated experiment execution.
 - Record experiment configurations and workload parameters.
 - Enable reproducible performance comparisons.
+
+---
+
+## Day 11 — December 3, 2026
+
+### Bounded Schedule and State-Space Exploration
+
+- Added `ScheduleExplorer` to enumerate operation interleavings up to a caller-provided schedule limit while preserving each core's program order.
+- Added `StateSpaceExplorer` to run bounded schedules through the verification flow and summarize explored, passed, and failed schedules, operation counts, truncation, and counterexample prefixes.
+- Added `StateSignature` to capture a canonical representation of per-core positions, tracked addresses, memory/reference values, and cache states/data; payloads of Invalid lines are normalized.
+- Exposed the verified executor's reference model as a read-only accessor for exploration support.
+- Added unit tests for enumeration, exploration results, signatures, and Invalid-line normalization.
+
+**Test status at `faeb04a`:** 224/224 tests passed.
+
+### Repository Checkpoint
+
+- `feature/verification-engine`: `faeb04a` (one commit ahead of `origin/feature/verification-engine`).
+- `main` and `origin/main`: `886650c`.
