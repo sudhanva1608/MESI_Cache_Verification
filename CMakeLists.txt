@@ -17,6 +17,8 @@ add_library(mesi_coherence
     src/simulator/workload_generator.cpp
     src/simulator/execution_scheduler.cpp
     src/metrics/metrics_collector.cpp
+    src/metrics/csv_exporter.cpp
+    src/experiments/experiment_runner.cpp
 )
 
 target_include_directories(mesi_coherence PUBLIC
@@ -69,6 +71,8 @@ add_executable(mesi_tests
     tests/unit/metrics_collector_test.cpp
     tests/unit/state_space_explorer_test.cpp
     tests/unit/state_signature_test.cpp
+    tests/unit/csv_exporter_test.cpp
+    tests/unit/experiment_runner_test.cpp
 )
 target_link_libraries(mesi_tests
     PRIVATE
@@ -78,3 +82,10 @@ target_link_libraries(mesi_tests
 
 include(GoogleTest)
 gtest_discover_tests(mesi_tests)
+add_executable(mesi_experiments
+    apps/run_experiments.cpp
+)
+
+target_link_libraries(mesi_experiments
+    PRIVATE mesi_coherence
+)
