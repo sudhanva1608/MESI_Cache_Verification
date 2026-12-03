@@ -381,3 +381,102 @@ All 189 tests passed before final formatting cleanup.
 
 - `feature/verification-engine`: `faeb04a` (one commit ahead of `origin/feature/verification-engine`).
 - `main` and `origin/main`: `886650c`.
+
+## Day 11 - Automated Experiment Execution and CSV Export
+
+Date: 3 December 2026
+
+### Objectives
+
+- Implement structured experiment configurations.
+- Automate workload execution and metrics collection.
+- Export experimental results in CSV format.
+- Generate and validate an initial experimental dataset.
+
+### Implementation
+
+- Implemented ExperimentConfiguration.
+- Implemented ExperimentRunner.
+- Implemented CSVExporter with 26 columns.
+- Added CSV escaping and locale-independent numeric formatting.
+- Preserved floating-point precision during export.
+- Implemented standalone mesi_experiments executable.
+- Added file creation and exception handling.
+- Integrated the executable into CMake.
+
+### Testing
+
+- Initial regression tests: 224
+- Final regression tests: 242
+- New tests added: 18
+- All 242 tests passed.
+
+### Experimental Configuration
+
+- CPU cores: 2
+- Operations per experiment: 10,000
+- Memory addresses: 100, 200
+- Workload seed: 42
+- Scheduling seed: 43
+- Workload patterns: 6
+- Scheduling policies: 3
+- Total experiments: 18
+- Total memory operations: 180,000
+
+### Experimental Results
+
+| Workload | Scheduling | Hit Rate | Bus Transactions |
+|---|---|---:|---:|
+| Random | Sequential | 66.66% | 5029 |
+| Random | RoundRobin | 60.76% | 5853 |
+| Random | Random | 67.93% | 4822 |
+| ReadIntensive | Sequential | 90.80% | 1738 |
+| ReadIntensive | RoundRobin | 90.24% | 1851 |
+| ReadIntensive | Random | 90.89% | 1719 |
+| WriteIntensive | Sequential | 52.71% | 5253 |
+| WriteIntensive | RoundRobin | 38.12% | 6829 |
+| WriteIntensive | Random | 52.83% | 5217 |
+| Hotspot | Sequential | 67.26% | 4917 |
+| Hotspot | RoundRobin | 57.41% | 6375 |
+| Hotspot | Random | 67.74% | 4852 |
+| PrivateAddress | Sequential | 99.98% | 2 |
+| PrivateAddress | RoundRobin | 99.98% | 2 |
+| PrivateAddress | Random | 99.98% | 2 |
+| PingPong | Sequential | 0.00% | 10000 |
+| PingPong | RoundRobin | 0.00% | 10000 |
+| PingPong | Random | 50.55% | 4945 |
+
+### Preliminary Findings
+
+- PrivateAddress workloads produced identical metrics
+  across all scheduling policies.
+- Random scheduling reduced PingPong bus transactions
+  by 50.55% compared with Sequential scheduling.
+- RoundRobin increased coherence traffic in several
+  workloads under the selected configuration.
+- All 18 experimental records passed numerical
+  consistency validation.
+
+### Generated Dataset
+
+results/metrics/experiment_results.csv
+
+### Limitations
+
+- Experiments use a single seed pair.
+- Results represent simulated memory operations.
+- No physical CPU timing measurements are collected.
+- Cache capacity and eviction are not modeled.
+- The experiment runner does not yet invoke the
+  verification engine.
+- Numerical consistency does not prove protocol correctness.
+- Results are preliminary and cannot establish universal
+  scheduling performance conclusions.
+
+### Day 12 Objectives
+
+- Implement multi-seed experimental execution.
+- Develop automated data analysis scripts.
+- Generate research-quality graphs.
+- Compare workload and scheduling behaviour.
+- Calculate statistical summaries across repeated trials.
