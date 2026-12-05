@@ -480,3 +480,177 @@ results/metrics/experiment_results.csv
 - Generate research-quality graphs.
 - Compare workload and scheduling behaviour.
 - Calculate statistical summaries across repeated trials.
+---
+
+## Day 12 - Multi-Seed Experimental Analysis
+Date: 5 December 2026
+
+### Objectives
+
+- Extend experiments to multiple random seeds.
+- Implement automated dataset validation.
+- Calculate descriptive statistics.
+- Perform paired scheduling policy comparisons.
+- Generate research figures.
+- Record Python dependencies.
+
+### Experimental Configuration
+
+- CPU cores: 2
+- Memory addresses: 100, 200
+- Operations per experiment: 10,000
+- Workload patterns: 6
+- Scheduling policies: 3
+- Workload seeds: 42, 142, 242, 342, 442
+- Scheduling seed: workload seed + 1
+- Total experiments: 90
+- Total simulated memory operations: 900,000
+
+### Dataset Validation
+
+Implemented scripts/validate_results.py.
+
+Validation includes:
+
+- CSV structure and required columns.
+- Unique experiment identifiers.
+- Non-negative metric counters.
+- Cache access accounting.
+- Hit and miss rate consistency.
+- Bus transaction accounting.
+- Normalized metric consistency.
+- Experimental configuration coverage.
+
+Both the original 18-experiment dataset and
+the new 90-experiment dataset passed validation.
+
+A deliberately corrupted negative counter was
+successfully detected and rejected.
+
+### Statistical Analysis
+
+Implemented scripts/analyze_results.py.
+
+- Grouped experiments by workload and policy.
+- Generated 18 statistical groups.
+- Calculated arithmetic means.
+- Calculated sample standard deviations.
+- Included five runs per group.
+
+### Paired Policy Comparison
+
+Implemented scripts/compare_policies.py.
+
+- Baseline policy: Sequential.
+- Comparison policies: RoundRobin and Random.
+- Matched experiments using workload seeds.
+- Generated 12 paired comparisons.
+- Included five matched pairs per comparison.
+- Calculated comparison-minus-baseline differences.
+### Independent Numerical Verification
+
+- Independently recalculated paired means and
+  sample standard deviations from raw data.
+- Verified all 12 paired comparisons.
+- Passed 48 arithmetic mean checks.
+- Passed 48 sample standard deviation checks.
+- Total numerical checks passed: 96/96.
+
+### Major Experimental Findings
+
+1. PingPong workload:
+
+   Random scheduling achieved a mean hit rate
+   of 50.348%, compared with 0% for Sequential
+   and RoundRobin scheduling.
+
+   Mean bus transactions decreased from
+   10,000 to 4,965.2.
+
+   This represents a 50.348% reduction.
+
+   The paired bus transaction difference was
+   -5,034.8 with a sample SD of 44.08.
+
+2. WriteIntensive workload:
+
+   RoundRobin scheduling reduced the mean
+   hit rate by 13.96 percentage points
+   relative to Sequential scheduling.
+
+   Mean bus transactions increased by 1,547.6.
+
+3. Hotspot workload:
+
+   RoundRobin scheduling reduced the mean
+   hit rate by 9.94 percentage points.
+
+   Mean bus transactions increased by 1,488.8.
+
+4. PrivateAddress workload:
+
+   All scheduling policies achieved a mean
+   hit rate of 99.98% and two bus transactions.
+
+   No scheduling-dependent differences were
+   observed under this configuration.
+
+### Research Visualization
+
+Implemented scripts/plot_results.py.
+
+Generated five research figures:
+
+- Cache hit rate.
+- Coherence bus transactions.
+- Cache invalidations.
+- Memory writebacks.
+- Paired bus transaction differences.
+
+Each figure was exported as:
+
+- PNG at 300 DPI.
+- Vector PDF.
+
+Error bars represent one sample standard deviation.
+
+All five PDF figures passed preliminary visual
+inspection.
+
+### Generated Datasets
+
+- results/metrics/multi_seed_results.csv
+- results/metrics/statistical_summary.csv
+- results/metrics/paired_comparisons.csv
+
+### Reproducibility
+
+Python dependencies recorded in requirements.txt.
+
+Matplotlib version: 3.11.2
+NumPy version: 2.5.5
+
+### Research Limitations
+
+- Experiments are limited to two simulated cores.
+- Only two memory addresses are used.
+- Five seed pairs provide exploratory results.
+- Scheduling models operation interleavings,
+  not physical parallel CPU execution.
+- No physical execution latency is measured.
+- Cache capacity and eviction are not modeled.
+- Full-value overwrites may invalidate modified
+  copies without writing back the old value.
+- Dataset validation does not establish
+  MESI protocol correctness.
+- Statistical significance has not been tested.
+- The experiment runner does not yet integrate
+  automatic fault detection.
+### Next Development Objectives
+
+- Expand experiments across multiple core counts.
+- Evaluate different address-space sizes.
+- Integrate verification and fault detection
+  into automated experiment execution.
+- Collect fault detection effectiveness metrics.
+- Strengthen experimental reproducibility.
