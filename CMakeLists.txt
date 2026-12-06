@@ -40,6 +40,7 @@ add_library(mesi_verification
     src/experiments/verification_experiment_runner.cpp
     src/experiments/exploration_experiment_runner.cpp
     src/experiments/fault_campaign_runner.cpp
+    src/coverage/coverage_collector.cpp
 )
 
 target_include_directories(mesi_verification PUBLIC
@@ -84,6 +85,7 @@ add_executable(mesi_tests
     tests/unit/fault_injection_test.cpp
     tests/unit/fault_campaign_runner_test.cpp
     tests/unit/checker_ablation_test.cpp
+    tests/unit/coverage_collector_test.cpp
 )
 target_link_libraries(mesi_tests
     PRIVATE
