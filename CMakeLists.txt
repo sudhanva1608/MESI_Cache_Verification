@@ -80,6 +80,7 @@ add_executable(mesi_tests
     tests/unit/dfs_explorer_test.cpp
     tests/unit/exploration_comparison_test.cpp
     tests/unit/exploration_experiment_runner_test.cpp
+    tests/unit/fault_injection_test.cpp
 )
 target_link_libraries(mesi_tests
     PRIVATE

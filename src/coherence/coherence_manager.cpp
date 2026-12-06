@@ -5,9 +5,11 @@
 
 CoherenceManager::CoherenceManager(
     std::size_t coreCount,
-    int initialMemoryValue
+    int initialMemoryValue,
+    FaultConfiguration faultConfig
 ) : caches(coreCount),
-    coreStatistics(coreCount)  {
+    coreStatistics(coreCount),
+    faultInjector(faultConfig) {
 
     if (coreCount == 0) {
         throw std::invalid_argument(
@@ -90,14 +92,35 @@ coreStatistics[coreId].readMisses++;
         CacheLine& otherLine =
             caches[i].getLine(address);
 
-        if (otherLine.state == MESIState::Modified) {
-            latestData = otherLine.data;
+       if (otherLine.state == MESIState::Modified) {
 
-            // Write back modified data.
-            memory.write(address, latestData);
-            coherenceStatistics.writebackCount++;
+    int memoryData = memory.read(address);
+    int ownerData = otherLine.data;
 
-            MESIState otherStateBefore = otherLine.state;
+    latestData = ownerData;
+
+    // F03 - Supply stale memory data to the requester.
+    if (memoryData != ownerData &&
+        faultInjector.shouldInject(
+            FaultType::StaleReadData)) {
+
+        latestData = memoryData;
+    }
+
+
+    // F04 - Skip dirty-data writeback.
+    if (!faultInjector.shouldInject(
+        FaultType::SkipWriteback)) {
+        memory.write(address, ownerData);
+        coherenceStatistics.writebackCount++;
+    }
+
+    MESIState otherStateBefore = otherLine.state;
+
+    // F02 - Skip Modified-to-Shared downgrade.
+    if (!faultInjector.shouldInject(
+                FaultType::SkipDowngrade)) {
+
             otherLine.state = MESIState::Shared;
 
             affectedCores.push_back({
@@ -105,10 +128,11 @@ coreStatistics[coreId].readMisses++;
                 otherStateBefore,
                 otherLine.state
             });
-
-            sharedCopyExists = true;
-            break;
         }
+
+        sharedCopyExists = true;
+        break;
+    }
 
         if (otherLine.state == MESIState::Exclusive) {
             latestData = otherLine.data;
@@ -138,6 +162,13 @@ coreStatistics[coreId].readMisses++;
         ? MESIState::Shared
         : MESIState::Exclusive;
 
+    // F05 - Incorrectly assign Shared instead of Exclusive.
+    if (requesterLine.state == MESIState::Exclusive &&
+        faultInjector.shouldInject(
+            FaultType::IncorrectRequesterState)) {
+
+        requesterLine.state = MESIState::Shared;
+    }   
     affectedCores.push_back({
         coreId,
         stateBefore,
@@ -232,10 +263,21 @@ void CoherenceManager::write(
                 caches[i].getLine(address);
 
             MESIState otherStateBefore = otherLine.state;
+            // F01 - Skip actual remote cache invalidation.
+            if (faultInjector.shouldInject(
+                FaultType::SkipInvalidation)) {
+                continue;
+            }
+            
+            // F07 - Omit invalidation metadata.
+            if (!faultInjector.shouldInject(
+                    FaultType::MissingInvalidationMetadata)) {
+                invalidatedCores.push_back(i);
+            }
 
-            invalidatedCores.push_back(i);
             otherLine.state = MESIState::Invalid;
             coherenceStatistics.invalidationCount++;
+
             affectedCores.push_back({
                 i,
                 otherStateBefore,
@@ -245,6 +287,13 @@ void CoherenceManager::write(
     }
 
     requesterLine.data = value;
+    // F08 - Corrupt the stored value by flipping its lowest bit.
+    if (faultInjector.shouldInject(
+            FaultType::CorruptWriteData)) {
+
+        requesterLine.data ^= 1;
+    }
+
     requesterLine.state = MESIState::Modified;
 
     affectedCores.push_back({
@@ -254,11 +303,19 @@ void CoherenceManager::write(
     });
 
     if (action != CoherenceAction::None) {
+        CoherenceAction recordedAction = action;
+    // F06 - Record incorrect bus action metadata.
+        if (action == CoherenceAction::BusUpgr &&
+            faultInjector.shouldInject(
+                FaultType::IncorrectBusAction)) {
+
+            recordedAction = CoherenceAction::BusRdX;
+        }
         transactionHistory.push_back({
             nextSequenceNumber++,
             coreId,
             address,
-            action,
+            recordedAction,
             stateBefore,
             requesterLine.state,
             dataBefore,
@@ -310,4 +367,17 @@ CoherenceManager::getCoherenceStatistics() const {
 }
 std::size_t CoherenceManager::getCoreCount() const {
     return caches.size();
+}
+
+std::size_t
+CoherenceManager::getFaultActivationCount() const {
+    return faultInjector.getActivationCount();
+}
+
+bool CoherenceManager::wasFaultActivated() const {
+    return faultInjector.wasActivated();
+}
+
+FaultType CoherenceManager::getFaultType() const {
+    return faultInjector.getFaultType();
 }

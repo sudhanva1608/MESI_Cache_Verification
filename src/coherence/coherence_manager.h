@@ -9,6 +9,8 @@
 #include "../cache/cache_statistics.h"
 #include "../simulator/main_memory.h"
 #include "coherence_statistics.h"
+#include "../faults/fault_injector.h"
+
 struct CacheStateChange {
     std::size_t coreId;
     MESIState stateBefore;
@@ -42,11 +44,15 @@ private:
     std::vector<BusTransaction> transactionHistory;
     std::size_t nextSequenceNumber = 1;
 
+    FaultInjector faultInjector;
+
     void validateCoreId(std::size_t coreId) const;
 
 public:
     CoherenceManager(std::size_t coreCount,
-                     int initialMemoryValue = 0);
+                     int initialMemoryValue = 0,
+                     FaultConfiguration faultConfig = FaultConfiguration{}
+                    );
     std::size_t getCoreCount() const;
     // Existing single-address interface
     int read(std::size_t coreId);
@@ -69,6 +75,11 @@ public:
 
     const std::vector<BusTransaction>&
     getTransactionHistory() const;
+    std::size_t getFaultActivationCount() const;
+
+    bool wasFaultActivated() const;
+
+    FaultType getFaultType() const;
 };
 
 #endif
