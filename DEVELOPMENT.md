@@ -654,3 +654,134 @@ NumPy version: 2.5.5
   into automated experiment execution.
 - Collect fault detection effectiveness metrics.
 - Strengthen experimental reproducibility.
+## Day 13 — December 6, 2026
+
+### Objectives
+
+- Expand experimental coverage across multiple core and address configurations.
+- Perform statistical analysis and scalability evaluation.
+- Integrate automated verification into the experimental framework.
+- Improve experimental reproducibility and dataset validation.
+
+### Expanded Performance Experiments
+
+Experimental configuration:
+
+- Core counts: 2, 4, 8
+- Address counts: 8, 16, 32
+- Workload patterns: 6
+- Scheduling policies: 3
+- Random seed pairs: 5
+- Operations per experiment: 10,000
+- Total experiments: 810
+- Total simulated memory operations: 8,100,000
+
+All 810 experimental configurations passed dataset validation.
+
+### Statistical Analysis
+
+- Generated 162 statistical groups.
+- Generated 108 paired scheduling policy comparisons.
+- Independently validated 2,592 statistical calculations.
+- Independently validated 864 paired comparison calculations.
+- Total successful numerical checks: 3,456.
+
+### Preliminary Research Findings
+
+- Increasing core count generally increased coherence traffic in the tested random workloads.
+- Increasing address count had a comparatively smaller influence in the examined configurations.
+- Random scheduling achieved higher mean cache hit rates in several tested configurations.
+- Private-address workloads generated minimal coherence traffic.
+- PingPong workloads demonstrated the influence of scheduling on cache ownership transfers.
+
+These findings are descriptive and limited to the tested simulation configurations.
+
+### Research Visualization
+
+Generated six research figures in PNG and PDF formats:
+
+- Core count versus cache hit rate.
+- Core count versus bus transactions.
+- Address count versus cache hit rate.
+- Address count versus bus transactions.
+- Workload cache hit rate comparison.
+- Workload bus transaction comparison.
+
+### Automated Verification Integration
+
+Implemented:
+
+- VerificationMetrics
+- VerificationExperimentRunner
+- Automated verification experiment application
+- Verification CSV export
+- Six additional unit tests
+
+The verification framework evaluates structural invariants, data consistency and protocol transitions.
+
+### Pilot Verification Results
+
+- Core counts: 2, 4, 8
+- Available addresses: 8
+- Workload patterns: 6
+- Scheduling policies: 3
+- Workload seed: 42
+- Scheduling seed: 43
+- Verification scope: AllTrackedAddresses
+- Total experiments: 54
+- Verified operations: 540,000
+- Failed operations: 0
+- Detected invariant violations: 0
+- Detected data violations: 0
+- Detected transition violations: 0
+- Verification pass rate: 100%
+- Total execution time: 14.218 seconds
+
+All verification dataset checks passed.
+
+### Experimental Reproducibility
+
+Separated the experimental applications into:
+
+- mesi_experiments
+- mesi_expanded_experiments
+- mesi_verification_experiments
+
+All three datasets passed byte-for-byte reproducibility checks in the current development environment.
+
+Original and expanded statistical analysis pipelines were separated and successfully executed.
+
+### Negative Dataset Validation
+
+The dataset validator correctly rejected:
+
+- Duplicate experimental configurations.
+- Missing experimental configurations.
+
+The original research datasets remained unchanged.
+
+### Research Limitations
+
+- The simulator models scheduled operation interleavings rather than physical parallel CPU execution.
+- Cache capacity, eviction and hardware timing are not modeled.
+- Statistical findings are descriptive and do not establish statistical significance.
+- The verification pilot uses a single seed pair.
+- Zero detected violations do not constitute a formal correctness proof.
+- Fault-detection effectiveness remains to be evaluated through fault injection.
+- Cross-platform reproducibility has not been evaluated.
+
+### Next Objectives
+
+- Integrate fault-injection mechanisms.
+- Evaluate fault-detection rates.
+- Measure detection latency in simulated operations.
+- Compare verification strategies.
+- Expand automated verification experiments.
+- Prepare final research results and manuscript.
+### Final Regression Testing
+
+- Total C++ tests: 248
+- Passed: 248
+- Failed: 0
+- Test execution time: 3.01 seconds
+- Python syntax validation: PASSED
