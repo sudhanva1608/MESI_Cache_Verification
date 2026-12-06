@@ -36,6 +36,7 @@ add_library(mesi_verification
     src/verification/schedule_explorer.cpp
     src/verification/state_space_explorer.cpp
     src/verification/state_signature.cpp
+    src/experiments/verification_experiment_runner.cpp
 )
 
 target_include_directories(mesi_verification PUBLIC
@@ -73,6 +74,7 @@ add_executable(mesi_tests
     tests/unit/state_signature_test.cpp
     tests/unit/csv_exporter_test.cpp
     tests/unit/experiment_runner_test.cpp
+    tests/unit/verification_experiment_runner_test.cpp
 )
 target_link_libraries(mesi_tests
     PRIVATE
@@ -88,4 +90,24 @@ add_executable(mesi_experiments
 
 target_link_libraries(mesi_experiments
     PRIVATE mesi_coherence
+)
+add_executable(
+    mesi_verification_experiments
+    apps/run_verification_experiments.cpp
+)
+
+target_link_libraries(
+    mesi_verification_experiments
+    PRIVATE
+    mesi_verification
+)
+add_executable(
+    mesi_expanded_experiments
+    apps/run_expanded_experiments.cpp
+)
+
+target_link_libraries(
+    mesi_expanded_experiments
+    PRIVATE
+    mesi_coherence
 )

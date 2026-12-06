@@ -224,10 +224,20 @@ def validate_metrics(rows):
         )
 
     print("Access metrics validation PASSED")
-def validate_coverage(rows, seeds):
+def validate_coverage(rows, seeds, core_counts, address_counts):
 
     expected = {
-        (workload, policy, seed, seed + 1)
+        (
+            core_count,
+            ";".join(str((i + 1) * 100)
+                     for i in range(address_count)),
+            workload,
+            policy,
+            seed,
+            seed + 1
+        )
+        for core_count in core_counts
+        for address_count in address_counts
         for seed in seeds
         for workload in EXPECTED_WORKLOADS
         for policy in EXPECTED_POLICIES
@@ -236,15 +246,13 @@ def validate_coverage(rows, seeds):
     actual = set()
 
     for row in rows:
-        if int(row["core_count"]) != 2:
-            raise ValueError("Unexpected core count")
 
         if int(row["operation_count"]) != 10000:
             raise ValueError("Unexpected operation count")
 
-        if row["addresses"] != "100;200":
-            raise ValueError("Unexpected memory addresses")
         combination = (
+            int(row["core_count"]),
+            row["addresses"],
             row["workload"],
             row["scheduling_policy"],
             int(row["workload_seed"]),
@@ -284,22 +292,31 @@ def main():
     parser.add_argument(
         "--profile",
         required=True,
-        choices=["single-seed", "multi-seed"]
+        choices=["single-seed", "multi-seed","expanded"]
     )
 
     args = parser.parse_args()
 
     if args.profile == "single-seed":
         seeds = [42]
+        core_counts = [2]
+        address_counts = [2]
+
+    elif args.profile == "multi-seed":
+        seeds = [42, 142, 242, 342, 442]
+        core_counts = [2]
+        address_counts = [2]
+
     else:
         seeds = [42, 142, 242, 342, 442]
-
+        core_counts = [2, 4, 8]
+        address_counts = [8, 16, 32]
     try:
         columns, rows = load_results(args.file)
 
         validate_structure(columns, rows)
         validate_metrics(rows)
-        validate_coverage(rows, seeds)
+        validate_coverage(rows, seeds, core_counts, address_counts)
 
         print(f"\nExperiments validated: {len(rows)}")
         print("ALL VALIDATIONS PASSED")
@@ -312,4 +329,4 @@ def main():
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+	    raise SystemExit(main())
