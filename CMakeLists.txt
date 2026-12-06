@@ -39,6 +39,7 @@ add_library(mesi_verification
     src/verification/dfs_explorer.cpp
     src/experiments/verification_experiment_runner.cpp
     src/experiments/exploration_experiment_runner.cpp
+    src/experiments/fault_campaign_runner.cpp
 )
 
 target_include_directories(mesi_verification PUBLIC
@@ -81,6 +82,7 @@ add_executable(mesi_tests
     tests/unit/exploration_comparison_test.cpp
     tests/unit/exploration_experiment_runner_test.cpp
     tests/unit/fault_injection_test.cpp
+    tests/unit/fault_campaign_runner_test.cpp
 )
 target_link_libraries(mesi_tests
     PRIVATE
@@ -127,4 +129,14 @@ target_link_libraries(
     mesi_exploration_experiments
     PRIVATE
     mesi_verification
+)
+
+add_executable(
+    mesi_fault_campaigns
+    apps/run_fault_campaigns.cpp
+)
+
+target_link_libraries(
+    mesi_fault_campaigns
+    PRIVATE mesi_verification
 )

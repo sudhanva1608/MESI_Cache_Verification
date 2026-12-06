@@ -1,0 +1,64 @@
+===== DATASET VALIDATION =====
+All validation checks PASSED
+Row-level checks executed: 15330
+Rows: 432
+Columns: 28
+Unique configurations: 432
+
+===== GLOBAL SUMMARY =====
+Valid campaigns: 432
+Invalid campaigns: 0
+Activated campaigns: 321
+Detected campaigns: 321
+Undetected campaigns: 0
+Non-activated campaigns: 111
+Activation rate: 74.31%
+Conditional detection rate: 100.00%
+
+Fault-enabled operations: 432000
+Total fault activations: 82679
+Total failed operations: 214924
+Total violations: 1420070
+
+===== PER-FAULT SUMMARY =====
+Category                        Total  Active  Detect  No act        AR        DR
+SkipInvalidation                   54      45      45       9    83.33%   100.00%
+SkipDowngrade                      54      36      36      18    66.67%   100.00%
+StaleReadData                      54      36      36      18    66.67%   100.00%
+SkipWriteback                      54      36      36      18    66.67%   100.00%
+IncorrectRequesterState            54      33      33      21    61.11%   100.00%
+IncorrectBusAction                 54      36      36      18    66.67%   100.00%
+MissingInvalidationMetadata        54      45      45       9    83.33%   100.00%
+CorruptWriteData                   54      54      54       0   100.00%   100.00%
+
+===== PER-WORKLOAD SUMMARY =====
+Category                        Total  Active  Detect  No act        AR        DR
+Random                             72      72      72       0   100.00%   100.00%
+ReadIntensive                      72      72      72       0   100.00%   100.00%
+WriteIntensive                     72      63      63       9    87.50%   100.00%
+Hotspot                            72      72      72       0   100.00%   100.00%
+PrivateAddress                     72      15      15      57    20.83%   100.00%
+PingPong                           72      27      27      45    37.50%   100.00%
+
+===== PER-SCHEDULER SUMMARY =====
+Category                        Total  Active  Detect  No act        AR        DR
+Sequential                        144     107     107      37    74.31%   100.00%
+RoundRobin                        144     107     107      37    74.31%   100.00%
+Random                            144     107     107      37    74.31%   100.00%
+
+===== PER-CORE-COUNT SUMMARY =====
+Category                        Total  Active  Detect  No act        AR        DR
+2                                 144     105     105      39    72.92%   100.00%
+4                                 144     108     108      36    75.00%   100.00%
+8                                 144     108     108      36    75.00%   100.00%
+
+===== DETECTION LATENCY =====
+Detected campaigns: 321
+Minimum latency: 0
+Maximum latency: 0
+Mean latency: 0.0000
+
+Latency distribution:
+0 operations: 321 campaigns
+
+===== VALIDATION COMPLETE =====
