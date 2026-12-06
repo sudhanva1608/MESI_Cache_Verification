@@ -10,6 +10,10 @@ Performance and verification experiment runners execute configured workloads and
 
 The verification toolkit includes bounded schedule enumeration and a state-deduplicated `DFSExplorer`. Both use canonical state signatures; DFS tracks visited states, terminal signatures, state-budget truncation, and failing prefixes. Comparison tests check whether the optimized exploration preserves terminal-state equivalence with the schedule-enumeration baseline.
 
+Controlled fault injection and campaign runners exercise eight fault models and compare fault-free controls against fault-enabled executions. Campaign metrics record fault activation, checker-specific violations, first activation/detection operations, and simulated detection latency. The checker-ablation runner evaluates invariant (`I`), data (`D`), and transition (`T`) checkers in all seven non-empty combinations.
+
+`CoverageCollector` records functional coverage for processor operations, requester states and transitions, coherence actions, remote state transitions, and requester/action/state cross bins. It exposes per-category counts and percentages; the current collector is a standalone component rather than an automatically enabled measurement in every experiment.
+
 The model uses integer addresses and values. Scheduling simulates interleavings but does not execute concurrent threads; cache hierarchy or geometry, replacement, cycle timing, and DRAM are not modeled.
 
 ## History from `git log`
@@ -36,13 +40,13 @@ The main development line established the simulator in stages:
 - `11a8f3a` — state-deduplicated DFS exploration and terminal-state equivalence checks.
 - `8782b62` — architecture documentation and exploration diagrams.
 
-At the current `8782b62` revision, local `main`, `feature/verification-engine`, `origin/main`, and `origin/feature/verification-engine` are aligned.
+The latest recorded development on `main` is `4bd3475`, which adds checker-ablation experiments on top of the fault-injection and automated fault-campaign work. The `feature/verification-engine` branch has the additional coverage-collector commit `85af8a9`.
 
 ## Suggested next steps
 
-1. Add fault-injection experiments to measure verification detection rates and detection latency.
-2. Expand state exploration and experimental validation across more operation mixes and core counts, retaining seeds and counterexamples.
-3. Consider concurrency, cache geometry, or timing only when those are explicit project requirements; they are outside the current model's scope.
+1. Integrate `CoverageCollector` into selected execution or experiment paths and report coverage alongside verification and fault-campaign results.
+2. Extend fault campaigns with additional seeds and configurations to assess how stable the observed detection rates are.
+3. Expand state exploration and experimental validation across more operation mixes and core counts, retaining seeds and counterexamples.
 
 ## Build and test
 
@@ -813,3 +817,31 @@ The original research datasets remained unchanged.
 ### Repository Checkpoint
 
 - Local `main`, `feature/verification-engine`, `origin/main`, and `origin/feature/verification-engine`: `8782b62`.
+
+---
+
+## December 6, 2026 — Fault Campaigns and Checker Ablation
+
+### Controlled Fault Models and Automated Campaigns
+
+- Added eight fault models: skipped invalidation, skipped downgrade, stale read data, skipped writeback, incorrect requester state, incorrect bus action, missing invalidation metadata, and corrupted write data.
+- Added `FaultCampaignRunner` and the `mesi_fault_campaigns` application. Each campaign compares a fault-enabled execution with a fault-free control and tracks activation, detection, baseline validity, violation categories, and detection latency.
+- The pilot spans 8 fault types × 3 core counts (2, 4, 8) × 6 workload patterns × 3 scheduling policies: 432 campaigns. Each uses 8 addresses, 1,000 operations, workload seed 42, and scheduling seed 43.
+- Fault campaign results are written to `results/metrics/fault_campaign_results.csv`.
+
+### Checker Ablation
+
+- Added independent invariant (`I`), data (`D`), and transition (`T`) checker masks, evaluated as all seven non-empty combinations.
+- Added `mesi_checker_ablation`, which reruns each campaign while measuring checker-specific detections, flagged operations, and detection latency.
+- The 432-campaign pilot produced 3,024 ablation observations with 21 columns in `results/metrics/checker_ablation_results.csv`.
+- Added `scripts/validate_checker_ablation_results.py`, which checks the ablation rows against the campaign dataset, verifies checker equivalence and subset monotonicity, and summarizes detection effectiveness and checker-removal effects.
+- Pilot validation passed 110,403 checks. Of 432 campaigns, 321 activated a fault. In this pilot, `D+T` and `I+D+T` each detected all 321 activated campaigns; this is a result for the fixed tested configuration, not a general correctness guarantee.
+
+### Recent Commit Sequence and Regression Status
+
+- `6f955cc` — added controlled fault models and directed tests.
+- `7ae0caa` — added automated fault campaigns and the 432-campaign pilot.
+- `4bd3475` — added checker-ablation metrics, executable, tests, and validated dataset.
+- `85af8a9` — added `CoverageCollector`, coverage bins/metrics, and 20 focused unit tests.
+- Regression status after the ablation work: 323 C++ tests passed.
+- `ctest --test-dir build -N` currently lists 323 registered C++ tests on `feature/verification-engine`.
