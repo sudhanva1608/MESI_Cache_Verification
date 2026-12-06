@@ -15,11 +15,8 @@ public:
 
     static std::string generate(
         const CoherenceManager& manager,
-
         const ReferenceModel& reference,
-
         const std::set<int>& addresses,
-
         const std::vector<std::size_t>& positions
     );
 };
