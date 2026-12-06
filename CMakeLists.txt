@@ -83,6 +83,7 @@ add_executable(mesi_tests
     tests/unit/exploration_experiment_runner_test.cpp
     tests/unit/fault_injection_test.cpp
     tests/unit/fault_campaign_runner_test.cpp
+    tests/unit/checker_ablation_test.cpp
 )
 target_link_libraries(mesi_tests
     PRIVATE
@@ -138,5 +139,15 @@ add_executable(
 
 target_link_libraries(
     mesi_fault_campaigns
+    PRIVATE mesi_verification
+)
+
+add_executable(
+    mesi_checker_ablation
+    apps/run_checker_ablation.cpp
+)
+
+target_link_libraries(
+    mesi_checker_ablation
     PRIVATE mesi_verification
 )

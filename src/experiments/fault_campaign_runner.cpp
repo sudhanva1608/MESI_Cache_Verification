@@ -141,6 +141,33 @@ FaultCampaignResult FaultCampaignRunner::run(
         if (!record.transitionViolations.empty()) {
             ++metrics.transitionDetectionOperations;
         }
+
+        // Construct the detection mask for this operation.
+        CheckerMask detectedMask = CheckerMasks::None;
+
+        if (!record.violations.empty()) {
+            detectedMask |= CheckerMasks::Invariant;
+        }
+
+        if (!record.dataViolations.empty()) {
+            detectedMask |= CheckerMasks::Data;
+        }
+
+        if (!record.transitionViolations.empty()) {
+            detectedMask |= CheckerMasks::Transition;
+        }
+
+        // Evaluate all seven non-empty checker combinations.
+        for (CheckerMask enabledMask = 1;
+             enabledMask <= CheckerMasks::All;
+             ++enabledMask) {
+
+            if (hasDetection(detectedMask, enabledMask)) {
+
+                metrics.ablationMetrics[enabledMask]
+                    .recordDetection(metrics.totalOperations);
+            }
+        }
     }
 
     return result;

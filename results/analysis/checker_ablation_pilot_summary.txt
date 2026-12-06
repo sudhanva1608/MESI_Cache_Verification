@@ -1,0 +1,73 @@
+===== ABLATION DATASET VALIDATION =====
+All validation checks PASSED
+Checks executed: 110403
+Rows: 3024
+Columns: 21
+Unique campaigns: 432
+Original pilot equivalence: PASS
+Individual checker equivalence: PASS
+Pairwise union bounds: PASS
+Checker subset monotonicity: PASS
+
+===== CHECKER EFFECTIVENESS =====
+Checker        Active  Detected   Missed         DR    Failed ops
+I                 321       153      168     47.66%        136247
+D                 321       192      129     59.81%        110334
+I+D               321       207      114     64.49%        190228
+T                 321       195      126     60.75%         33351
+I+T               321       267       54     83.18%        160943
+D+T               321       321        0    100.00%        143431
+I+D+T             321       321        0    100.00%        214924
+
+===== PER-FAULT DETECTION MATRIX =====
+Each cell: detected / activated
+Fault                                   I          D        I+D          T        I+T        D+T      I+D+T
+SkipInvalidation                    45/45      36/45      45/45      45/45      45/45      45/45      45/45
+SkipDowngrade                       36/36      30/36      36/36      36/36      36/36      36/36      36/36
+StaleReadData                       36/36      36/36      36/36       0/36      36/36      36/36      36/36
+SkipWriteback                       36/36      36/36      36/36       0/36      36/36      36/36      36/36
+IncorrectRequesterState              0/33       0/33       0/33      33/33      33/33      33/33      33/33
+IncorrectBusAction                   0/36       0/36       0/36      36/36      36/36      36/36      36/36
+MissingInvalidationMetadata          0/45       0/45       0/45      45/45      45/45      45/45      45/45
+CorruptWriteData                     0/54      54/54      54/54       0/54       0/54      54/54      54/54
+
+===== DETECTION LATENCY =====
+Checker       Detected     Min    Median        Mean     Max
+I                  153       0      0.00      0.0000       0
+D                  192       0      0.00     19.6146     335
+I+D                207       0      0.00      0.0000       0
+T                  195       0      0.00      0.0000       0
+I+T                267       0      0.00      0.0000       0
+D+T                321       0      0.00      0.0000       0
+I+D+T              321       0      0.00      0.0000       0
+
+===== CHECKER REMOVAL ANALYSIS =====
+
+Remove: I
+Remaining: D+T
+Lost detected campaigns: 0
+Campaigns with fewer flagged operations: 117
+Lost flagged operations: 71493
+Flagged-operation reduction: 33.26%
+Detected campaigns with increased latency: 0
+Maximum added latency: 0
+
+Remove: D
+Remaining: I+T
+Lost detected campaigns: 54
+Campaigns with fewer flagged operations: 54
+Lost flagged operations: 53981
+Flagged-operation reduction: 25.12%
+Detected campaigns with increased latency: 0
+Maximum added latency: 0
+
+Remove: T
+Remaining: I+D
+Lost detected campaigns: 114
+Campaigns with fewer flagged operations: 114
+Lost flagged operations: 24696
+Flagged-operation reduction: 11.49%
+Detected campaigns with increased latency: 0
+Maximum added latency: 0
+
+===== VALIDATION COMPLETE =====

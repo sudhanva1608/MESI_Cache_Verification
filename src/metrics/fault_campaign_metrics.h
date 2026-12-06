@@ -3,6 +3,10 @@
 
 #include <cstddef>
 #include <optional>
+#include <array>
+
+#include "checker_ablation_metrics.h"
+#include "../verification/checker_mask.h"
 
 struct FaultCampaignMetrics {
 
@@ -31,6 +35,9 @@ struct FaultCampaignMetrics {
 
     // Fault-free control metrics.
     std::size_t baselineFailedOperations = 0;
+
+    // Checker ablation metrics.
+    std::array<CheckerAblationMetrics, 8> ablationMetrics{};
 
     bool wasActivated() const {
         return faultActivations > 0;
