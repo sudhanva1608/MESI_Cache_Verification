@@ -1,8 +1,11 @@
 #include "state_space_explorer.h"
 #include "verified_executor.h"
 #include "../coherence/coherence_manager.h"
+#include "state_signature.h"
 
 #include <limits>
+#include <set>
+#include <stdexcept>
 
 ExplorationResult StateSpaceExplorer::explore(
     const std::vector<MemoryOperation>& workload,
@@ -10,8 +13,30 @@ ExplorationResult StateSpaceExplorer::explore(
     int initialMemoryValue,
     std::size_t maxSchedules
 ) const {
-
+    if (coreCount == 0) {
+    throw std::invalid_argument(
+        "Core count must be greater than zero"
+    );
+}
     ExplorationResult result;
+    std::set<int> addresses{0};
+
+    std::vector<std::size_t> finalPositions(
+        coreCount, 0
+    );
+
+    for (const auto& operation : workload) {
+
+        if (operation.coreId >= coreCount) {
+            throw std::out_of_range(
+                "Invalid core ID in workload"
+            );
+        }
+
+        addresses.insert(operation.address);
+
+        ++finalPositions[operation.coreId];
+    }
 
     // 1. Determine enumeration limit.
     std::size_t enumerationLimit = maxSchedules;
@@ -47,9 +72,9 @@ ExplorationResult StateSpaceExplorer::explore(
             initialMemoryValue,
             VerificationScope::AllTrackedAddresses
         );
-        verifier.executeWorkload(schedules[i]);
         // 5. Update exploration statistics.
        ++result.schedulesExplored;
+
         // 6. Update exploration statistics.
         std::vector<MemoryOperation> prefix;
 
@@ -58,18 +83,14 @@ ExplorationResult StateSpaceExplorer::explore(
         for (const auto& operation : schedules[i]) {
 
             prefix.push_back(operation);
-
             verifier.execute(operation);
-
             ++result.operationsExecuted;
 
             const auto& record =
                 verifier.getVerificationHistory().back();
 
             if (!record.passed()) {
-
                 scheduleFailed = true;
-
                 result.counterexamples.push_back({
                     i,
                     prefix,
@@ -81,12 +102,18 @@ ExplorationResult StateSpaceExplorer::explore(
         }
 
         if (scheduleFailed) {
-
             ++result.schedulesFailed;
 
         } else {
-
             ++result.schedulesPassed;
+            std::string signature = StateSignature::generate(
+            manager,
+            verifier.getReferenceModel(),
+            addresses,
+            finalPositions
+            );
+
+            result.terminalSignatures.insert(signature);
         }
     }
 

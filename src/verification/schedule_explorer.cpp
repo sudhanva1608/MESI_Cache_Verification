@@ -69,9 +69,7 @@ void ScheduleExplorer::backtrack(
 
     // 2. Base case: complete schedule.
     if (currentSchedule.size() == totalOperations) {
-
         schedules.push_back(currentSchedule);
-
         return;
     }
 
@@ -88,9 +86,7 @@ void ScheduleExplorer::backtrack(
         currentSchedule.push_back(
             coreOperations[i][positions[i]]
         );
-
         ++positions[i];
-
         // 5. EXPLORE
         backtrack(
             coreOperations,
@@ -103,7 +99,6 @@ void ScheduleExplorer::backtrack(
 
         // 6. UNDO
         --positions[i];
-
         currentSchedule.pop_back();
 
         // Stop exploring when the limit is reached.

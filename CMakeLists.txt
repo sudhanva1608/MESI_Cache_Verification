@@ -36,6 +36,7 @@ add_library(mesi_verification
     src/verification/schedule_explorer.cpp
     src/verification/state_space_explorer.cpp
     src/verification/state_signature.cpp
+    src/verification/dfs_explorer.cpp
     src/experiments/verification_experiment_runner.cpp
 )
 
@@ -75,6 +76,8 @@ add_executable(mesi_tests
     tests/unit/csv_exporter_test.cpp
     tests/unit/experiment_runner_test.cpp
     tests/unit/verification_experiment_runner_test.cpp
+    tests/unit/dfs_explorer_test.cpp
+    tests/unit/exploration_comparison_test.cpp
 )
 target_link_libraries(mesi_tests
     PRIVATE
