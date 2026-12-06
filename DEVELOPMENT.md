@@ -6,6 +6,10 @@ The project is a sequential, multi-address MESI model. `CoherenceManager` handle
 
 `VerifiedExecutor` runs operations and verifies each completed operation. It compares reads and cached data against an independent `ReferenceModel`, checks MESI ownership and shared-copy invariants, and validates expected bus actions, requester/remote states, and invalidation records. Its `VerificationScope` can check just the accessed address or all addresses observed so far. Verification results are retained per operation, with separate structural, data, and transition violations. Plain `WorkloadExecutor` remains available when verification is not needed.
 
+Performance and verification experiment runners execute configured workloads and export CSV metrics. Python scripts validate datasets, calculate descriptive and paired statistics, and generate figures. The verification experiment path reports operation pass/fail and separate structural, data, and transition violation counts.
+
+The verification toolkit includes bounded schedule enumeration and a state-deduplicated `DFSExplorer`. Both use canonical state signatures; DFS tracks visited states, terminal signatures, state-budget truncation, and failing prefixes. Comparison tests check whether the optimized exploration preserves terminal-state equivalence with the schedule-enumeration baseline.
+
 The model uses integer addresses and values. Scheduling simulates interleavings but does not execute concurrent threads; cache hierarchy or geometry, replacement, cycle timing, and DRAM are not modeled.
 
 ## History from `git log`
@@ -26,13 +30,18 @@ The main development line established the simulator in stages:
 - `bbaa530` — all-tracked-address verification and independent protocol-transition checks.
 - `5c53dcd` — experiment metrics collection and normalized workload metrics.
 - `faeb04a` — bounded systematic schedule exploration and canonical state signatures.
+- `730c0b8` — automated experiment execution and CSV metrics export.
+- `cb0ae14` — multi-seed analysis, paired comparisons, and research visualization.
+- `8637777` — expanded performance studies and automated verification experiments.
+- `11a8f3a` — state-deduplicated DFS exploration and terminal-state equivalence checks.
+- `8782b62` — architecture documentation and exploration diagrams.
 
-At the current `faeb04a` revision, `feature/verification-engine` is one commit ahead of its remote (`origin/feature/verification-engine` at `886650c`). Local `main` and `origin/main` are at `886650c`.
+At the current `8782b62` revision, local `main`, `feature/verification-engine`, `origin/main`, and `origin/feature/verification-engine` are aligned.
 
 ## Suggested next steps
 
-1. Add fault-injection and recovery tests to demonstrate that each verification category catches independently corrupted state and data.
-2. Expand generated-workload verification across multiple addresses and scheduling policies, retaining seeds and operation histories for reproducible failures.
+1. Add fault-injection experiments to measure verification detection rates and detection latency.
+2. Expand state exploration and experimental validation across more operation mixes and core counts, retaining seeds and counterexamples.
 3. Consider concurrency, cache geometry, or timing only when those are explicit project requirements; they are outside the current model's scope.
 
 ## Build and test
@@ -167,12 +176,12 @@ The integration maintains separation between the simulator and verification libr
 
 | Branch | Latest Commit | Status |
 |---|---|---|
-| main | 886650c | Synchronized with `origin/main` |
-| feature/verification-engine | faeb04a | One local commit ahead of its remote |
+| main | 8782b62 | Synchronized with `origin/main` |
+| feature/verification-engine | 8782b62 | Synchronized with its remote |
 
 Initial integration checkpoint: `44b3c6c`.
 
-The latest schedule-exploration work is on `feature/verification-engine` and has not yet been pushed. The main and feature branches share the prior `886650c` integration point.
+The latest DFS exploration and architecture documentation are synchronized on both local branches and their remotes.
 
 ### 9. Current Limitations
 
@@ -785,3 +794,22 @@ The original research datasets remained unchanged.
 - Failed: 0
 - Test execution time: 3.01 seconds
 - Python syntax validation: PASSED
+
+---
+
+## Day 14 — December 6, 2026
+
+### State-Deduplicated DFS Exploration
+
+- Added `DFSExplorer` to explore legal schedules depth-first while preserving each core's program order.
+- Reconstructs and verifies each explored prefix, then uses canonical state signatures to skip already visited states.
+- Enforces a configurable state budget and reports truncation, duplicate/unique/failed states, maximum depth, and counterexample prefixes.
+- Collects unique terminal-state signatures and compares them with the bounded schedule-enumeration baseline to test terminal-state equivalence.
+- Added DFS budget, pruning, accounting, repeatability, and equivalence tests.
+- Updated the system architecture documentation with the implemented exploration flow and diagrams.
+
+**Current regression status at `8782b62`:** 269/269 C++ tests passed.
+
+### Repository Checkpoint
+
+- Local `main`, `feature/verification-engine`, `origin/main`, and `origin/feature/verification-engine`: `8782b62`.
