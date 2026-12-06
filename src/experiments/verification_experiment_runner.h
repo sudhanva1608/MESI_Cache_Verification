@@ -9,7 +9,6 @@
 struct VerificationExperimentResult {
 
     ExperimentMetrics performanceMetrics;
-
     VerificationMetrics verificationMetrics;
 };
 

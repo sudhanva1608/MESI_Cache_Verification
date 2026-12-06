@@ -38,6 +38,7 @@ add_library(mesi_verification
     src/verification/state_signature.cpp
     src/verification/dfs_explorer.cpp
     src/experiments/verification_experiment_runner.cpp
+    src/experiments/exploration_experiment_runner.cpp
 )
 
 target_include_directories(mesi_verification PUBLIC
@@ -78,6 +79,7 @@ add_executable(mesi_tests
     tests/unit/verification_experiment_runner_test.cpp
     tests/unit/dfs_explorer_test.cpp
     tests/unit/exploration_comparison_test.cpp
+    tests/unit/exploration_experiment_runner_test.cpp
 )
 target_link_libraries(mesi_tests
     PRIVATE
@@ -113,4 +115,15 @@ target_link_libraries(
     mesi_expanded_experiments
     PRIVATE
     mesi_coherence
+)
+
+add_executable(
+    mesi_exploration_experiments
+    apps/run_exploration_experiments.cpp
+)
+
+target_link_libraries(
+    mesi_exploration_experiments
+    PRIVATE
+    mesi_verification
 )
