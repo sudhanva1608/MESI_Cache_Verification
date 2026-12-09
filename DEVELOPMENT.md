@@ -12,7 +12,7 @@ The verification toolkit includes bounded schedule enumeration and a state-dedup
 
 Controlled fault injection and campaign runners exercise eight fault models and compare fault-free controls against fault-enabled executions. Campaign metrics record fault activation, checker-specific violations, first activation/detection operations, and simulated detection latency. The checker-ablation runner evaluates invariant (`I`), data (`D`), and transition (`T`) checkers in all seven non-empty combinations.
 
-`CoverageCollector` records functional coverage for processor operations, requester states and transitions, coherence actions, remote state transitions, and requester/action/state cross bins. It exposes per-category counts and percentages; the current collector is a standalone component rather than an automatically enabled measurement in every experiment.
+`VerifiedExecutor` can optionally collect functional coverage for processor operations, requester states and transitions, coherence actions, remote state transitions, and requester/action/state cross bins. Coverage collection is disabled by default and enabled through its constructor. `printCoverageReport` writes a report to a caller-provided output stream, listing expected bins, hits, missing and unexpected bins, and per-category percentages.
 
 The model uses integer addresses and values. Scheduling simulates interleavings but does not execute concurrent threads; cache hierarchy or geometry, replacement, cycle timing, and DRAM are not modeled.
 
@@ -40,11 +40,11 @@ The main development line established the simulator in stages:
 - `11a8f3a` — state-deduplicated DFS exploration and terminal-state equivalence checks.
 - `8782b62` — architecture documentation and exploration diagrams.
 
-The latest recorded development on `main` is `4bd3475`, which adds checker-ablation experiments on top of the fault-injection and automated fault-campaign work. The `feature/verification-engine` branch has the additional coverage-collector commit `85af8a9`.
+The latest recorded development on `main` is `4bd3475`, which adds checker-ablation experiments on top of the fault-injection and automated fault-campaign work. On `feature/verification-engine`, `85af8a9` added the coverage collector and `b6cae5e` integrated it with `VerifiedExecutor` and added functional coverage reporting.
 
 ## Suggested next steps
 
-1. Integrate `CoverageCollector` into selected execution or experiment paths and report coverage alongside verification and fault-campaign results.
+1. Use the optional coverage collector and report in selected verification or experiment runs, and broaden workload coverage where useful.
 2. Extend fault campaigns with additional seeds and configurations to assess how stable the observed detection rates are.
 3. Expand state exploration and experimental validation across more operation mixes and core counts, retaining seeds and counterexamples.
 
@@ -844,4 +844,14 @@ The original research datasets remained unchanged.
 - `4bd3475` — added checker-ablation metrics, executable, tests, and validated dataset.
 - `85af8a9` — added `CoverageCollector`, coverage bins/metrics, and 20 focused unit tests.
 - Regression status after the ablation work: 323 C++ tests passed.
-- `ctest --test-dir build -N` currently lists 323 registered C++ tests on `feature/verification-engine`.
+- The build listed 323 registered C++ tests at that checkpoint.
+
+---
+
+## December 9, 2026 — MESI Coverage Integration and Reporting
+
+- Added `CoverageReporter` and `printCoverageReport`, which write all six coverage categories to a caller-provided stream. Reports include covered/expected bins, percentages, hit counts, missing bins, unexpected bins, and invalid or unexpected observation totals.
+- Integrated optional coverage collection into `VerifiedExecutor`. It records requester operation/state transitions, coherence-action observations from the operation's transaction range, and actual remote cache-state changes. Collection remains disabled by default.
+- Added integration tests for disabled-by-default behavior, coverage collection from MESI executions, and a 29-operation workload exercising all expected requester, remote, and cross-coverage bins.
+- Latest commit on `feature/verification-engine`: `b6cae5e` — “add MESI functional coverage collection and reporting”.
+- The current build registers 347 C++ tests (`ctest --test-dir build -N`).
