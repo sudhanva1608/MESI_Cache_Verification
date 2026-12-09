@@ -845,3 +845,78 @@ The original research datasets remained unchanged.
 - `85af8a9` — added `CoverageCollector`, coverage bins/metrics, and 20 focused unit tests.
 - Regression status after the ablation work: 323 C++ tests passed.
 - `ctest --test-dir build -N` currently lists 323 registered C++ tests on `feature/verification-engine`.
+## Day 14 - Verification Overhead Analysis
+
+Date: December 9, 2026
+
+### Implementation
+
+- Implemented verification overhead metrics.
+- Implemented VerificationOverheadRunner.
+- Added baseline, local and global execution modes.
+- Implemented balanced execution-mode ordering.
+- Added automated benchmark execution and CSV export.
+- Added warm-up executions.
+- Added numerical dataset validation.
+- Added statistical analysis and visualization scripts.
+- Added nine overhead-related unit tests.
+
+### Experimental Results
+
+- Unique configurations: 162
+- Measured repetitions: 972
+- Measured execution runs: 2,916
+- Measured memory operations: 29,160,000
+- Warm-up operations: 4,860,000
+- Total operations: 34,020,000
+- Benchmark wall-clock duration: 39.409 seconds
+- Local verification violations: 0
+- Global verification violations: 0
+
+### Performance Findings
+
+- Mean local slowdown: 5.84x
+- Mean global slowdown: 25.53x
+- Global verification was slower than local
+  verification in 98.87% of paired repetitions.
+- Global slowdown increased by approximately
+  113.92% from 8 to 32 configured addresses.
+- ReadIntensive exhibited the highest mean
+  global verification slowdown.
+
+### Validation
+
+- C++ tests passed: 352/352
+- Dataset coverage: 972/972
+- Numerical checks: 6,804/6,804
+- Statistical checks: 3,240/3,240
+- Total numerical and statistical checks: 10,044
+- Negative validation tests: 4/4
+- CSV checksum verification: 3/3
+
+### Visualization
+
+Generated seven research figures in PNG and PDF
+formats, producing 14 output files.
+
+### Documentation
+
+- benchmark_environment.md
+- verification_overhead_methodology.md
+- verification_overhead_findings.md
+
+### Repository Maintenance
+
+- Added build-release/ to .gitignore.
+- Added .DS_Store to .gitignore.
+- Removed tracked macOS metadata files.
+
+### Limitations
+
+- Timing measurements are environment-dependent.
+- Overhead experiments use a single seed pair.
+- Statistical findings are descriptive.
+- Analysis reproducibility was confirmed using
+  preserved benchmark measurements.
+- Equivalent fault-detection effectiveness between
+  verification scopes has not been established.

@@ -38,6 +38,8 @@ add_library(mesi_verification
     src/verification/state_signature.cpp
     src/verification/dfs_explorer.cpp
     src/experiments/verification_experiment_runner.cpp
+    src/experiments/verification_overhead_runner.cpp
+    src/experiments/verification_experiment_runner.cpp
     src/experiments/exploration_experiment_runner.cpp
     src/experiments/fault_campaign_runner.cpp
     src/coverage/coverage_collector.cpp
@@ -79,6 +81,7 @@ add_executable(mesi_tests
     tests/unit/csv_exporter_test.cpp
     tests/unit/experiment_runner_test.cpp
     tests/unit/verification_experiment_runner_test.cpp
+    tests/unit/verification_overhead_runner_test.cpp
     tests/unit/dfs_explorer_test.cpp
     tests/unit/exploration_comparison_test.cpp
     tests/unit/exploration_experiment_runner_test.cpp
@@ -151,5 +154,12 @@ add_executable(
 
 target_link_libraries(
     mesi_checker_ablation
+    PRIVATE mesi_verification
+)
+add_executable(mesi_overhead_experiments
+    apps/run_overhead_experiments.cpp
+)
+
+target_link_libraries(mesi_overhead_experiments
     PRIVATE mesi_verification
 )
