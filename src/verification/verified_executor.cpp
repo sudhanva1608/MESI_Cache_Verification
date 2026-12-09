@@ -6,12 +6,14 @@ VerifiedExecutor::VerifiedExecutor(
     CoherenceManager& manager,
     std::size_t coreCount,
     int initialMemoryValue,
-    VerificationScope scope
+    VerificationScope scope,
+    bool enableCoverage
 ) : manager(manager),
     coreCount(coreCount),
     executor(manager),
     reference(initialMemoryValue),
-    scope(scope) {
+    scope(scope),
+    coverageEnabled(enableCoverage) {
 
     if (coreCount == 0) {
         throw std::invalid_argument(
@@ -42,7 +44,6 @@ void VerifiedExecutor::execute(
         coreCount,
         operation.address
     );
-
     executor.execute(operation);
 
     trackedAddresses.insert(operation.address);
@@ -91,6 +92,103 @@ void VerifiedExecutor::execute(
         coreCount,
         operation.address
     );
+
+    // Optional functional coverage collection.
+    // Uses actual snapshots and recorded transaction history.
+    if (coverageEnabled) {
+
+        // Missing cache lines represent Invalid state.
+        auto getCoreState = [](
+            const AddressSnapshot& snapshot,
+            std::size_t coreId
+        ) {
+            for (const auto& line : snapshot.cacheLines) {
+                if (line.coreId == coreId) {
+                    return line.state;
+                }
+            }
+
+            return MESIState::Invalid;
+        };
+
+        const MESIState requesterBefore =
+            getCoreState(before, operation.coreId);
+
+        const MESIState requesterAfter =
+            getCoreState(after, operation.coreId);
+
+        // C01-C03: operation, requester states and transition.
+        coverageCollector.record(
+            operation.operation,
+            requesterBefore,
+            requesterAfter
+        );
+
+        // C04 and C06: use the operation's recorded transaction range.
+        const auto& transactions =
+            manager.getTransactionHistory();
+
+        const std::size_t first =
+            record.busTransactionsBefore;
+
+        const std::size_t last =
+            record.busTransactionsAfter;
+
+        if (first <= last && last <= transactions.size()) {
+
+            const std::size_t transactionCount = last - first;
+
+            if (transactionCount == 0) {
+
+                coverageCollector.recordAction(
+                    operation.operation,
+                    requesterBefore,
+                    CoherenceAction::None,
+                    requesterAfter
+                );
+
+            } else if (transactionCount == 1) {
+
+                coverageCollector.recordAction(
+                    operation.operation,
+                    requesterBefore,
+                    transactions[first].action,
+                    requesterAfter
+                );
+
+            } else {
+
+                // Multiple transactions cannot be represented by
+                // one unambiguous action observation.
+                coverageCollector.recordInvalidActionObservation();
+            }
+
+        } else {
+
+            // Invalid transaction-history boundaries.
+            coverageCollector.recordInvalidActionObservation();
+        }
+
+        // C05: count actual remote cache-state changes.
+        // Do not use invalidation metadata for this measurement.
+        for (std::size_t core = 0; core < coreCount; ++core) {
+
+            if (core == operation.coreId) {
+                continue;
+            }
+
+            const MESIState remoteBefore =
+                getCoreState(before, core);
+
+            const MESIState remoteAfter =
+                getCoreState(after, core);
+
+            coverageCollector.recordRemoteTransition(
+                remoteBefore,
+                remoteAfter
+            );
+        }
+    }
 
     // Verify protocol transitions.
     auto transitionViolations =
@@ -202,4 +300,9 @@ bool VerifiedExecutor::hasViolations() const {
 const ReferenceModel&
 VerifiedExecutor::getReferenceModel() const {
     return reference;
+}
+
+const CoverageMetrics&
+VerifiedExecutor::getCoverageMetrics() const {
+    return coverageCollector.getMetrics();
 }

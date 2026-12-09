@@ -27,6 +27,7 @@ struct CoverageMetrics {
     // C04 - Coherence action coverage.
     std::map<CoherenceAction, std::size_t>
         actionHits;
+    std::size_t invalidActionObservations = 0;
 
     // C05 - Remote state transition coverage.
     std::map<RemoteTransitionBin, std::size_t>

@@ -818,6 +818,7 @@ TEST(CoverageCollectorTest, ExtendedCoverageReset) {
         MESIState::Invalid, MESIState::Modified
     );
 
+    collector.recordInvalidActionObservation();
     collector.reset();
 
     const auto& metrics = collector.getMetrics();
@@ -829,6 +830,7 @@ TEST(CoverageCollectorTest, ExtendedCoverageReset) {
     EXPECT_EQ(metrics.totalRemoteTransitions, 0);
     EXPECT_EQ(metrics.unexpectedRemoteTransitions, 0);
     EXPECT_EQ(metrics.unexpectedCrossTransitions, 0);
+    EXPECT_EQ(metrics.invalidActionObservations, 0);
 
     EXPECT_DOUBLE_EQ(collector.getActionCoverage(), 0.0);
 
@@ -839,4 +841,24 @@ TEST(CoverageCollectorTest, ExtendedCoverageReset) {
     EXPECT_DOUBLE_EQ(
         collector.getCrossCoverage(), 0.0
     );
+}
+
+// TEST 21 - Verify malformed action observations are counted diagnostically.
+TEST(CoverageCollectorTest, InvalidActionObservation) {
+
+    CoverageCollector collector;
+
+    collector.recordInvalidActionObservation();
+    collector.recordInvalidActionObservation();
+
+    const auto& metrics = collector.getMetrics();
+
+    EXPECT_EQ(metrics.invalidActionObservations, 2);
+
+    // Invalid observations must not fabricate action or cross hits.
+    EXPECT_TRUE(metrics.actionHits.empty());
+    EXPECT_TRUE(metrics.crossCoverageHits.empty());
+
+    EXPECT_EQ(collector.getCoveredActions(), 0);
+    EXPECT_EQ(collector.getCoveredCrossTransitions(), 0);
 }
