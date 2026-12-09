@@ -11,6 +11,7 @@
 #include "../simulator/workload_executor.h"
 #include "data_state_checker.h"
 #include "protocol_transition_checker.h"
+#include "../coverage/coverage_collector.h"
 
 enum class VerificationScope {
     AccessedAddress,
@@ -29,6 +30,8 @@ private:
     VerificationScope scope;
     std::set<int> trackedAddresses{0};
     ProtocolTransitionChecker transitionChecker;
+    CoverageCollector coverageCollector;
+    bool coverageEnabled;
 
 public:
     VerifiedExecutor(
@@ -36,7 +39,8 @@ public:
         std::size_t coreCount,
         int initialMemoryValue = 0,
         VerificationScope scope =
-            VerificationScope::AccessedAddress
+            VerificationScope::AccessedAddress,
+        bool enableCoverage = false
     );
 
     void execute(
@@ -53,6 +57,8 @@ public:
     const std::vector<OperationRecord>&
         getOperationHistory() const;
 
+    const CoverageMetrics& getCoverageMetrics() const;
+    
     std::size_t getViolationCount() const;
 
     bool hasViolations() const;

@@ -379,3 +379,7 @@ double CoverageCollector::getCrossCoverage() const {
         getExpectedCrossTransitions().size()
     );
 }
+
+void CoverageCollector::recordInvalidActionObservation() {
+    ++metrics.invalidActionObservations;
+}

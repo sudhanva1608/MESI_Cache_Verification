@@ -41,6 +41,7 @@ add_library(mesi_verification
     src/experiments/exploration_experiment_runner.cpp
     src/experiments/fault_campaign_runner.cpp
     src/coverage/coverage_collector.cpp
+    src/coverage/coverage_reporter.cpp
 )
 
 target_include_directories(mesi_verification PUBLIC

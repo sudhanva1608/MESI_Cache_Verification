@@ -64,6 +64,8 @@ public:
     double getRemoteTransitionCoverage() const;
 
     double getCrossCoverage() const;
+
+    void recordInvalidActionObservation();
 };
 
 #endif
