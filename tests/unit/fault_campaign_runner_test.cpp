@@ -353,3 +353,101 @@ TEST(FaultCampaignRunnerTest, DetectionAttribution) {
         metrics.detectionLatency().has_value()
     );
 }
+// TEST 9 - Verify global scope remains the default.
+TEST(FaultCampaignRunnerTest, DefaultVerificationScope) {
+
+    FaultCampaignConfiguration config;
+
+    EXPECT_EQ(
+        config.scope,
+        VerificationScope::AllTrackedAddresses
+    );
+}
+
+// TEST 10 - Verify local scope detects write corruption.
+TEST(FaultCampaignRunnerTest, LocalScopeDetectsFault) {
+
+    auto config =
+        makeConfiguration(FaultType::CorruptWriteData);
+
+    config.scope = VerificationScope::AccessedAddress;
+
+    auto result = FaultCampaignRunner::run(config);
+
+    EXPECT_TRUE(result.metrics.baselinePassed());
+    EXPECT_TRUE(result.metrics.activatedAndDetected());
+    EXPECT_GT(result.metrics.dataViolations, 0);
+}
+
+// TEST 11 - Verify explicit global scope detects faults.
+TEST(FaultCampaignRunnerTest, GlobalScopeDetectsFault) {
+
+    auto config =
+        makeConfiguration(FaultType::CorruptWriteData);
+
+    config.scope =
+        VerificationScope::AllTrackedAddresses;
+
+    auto result = FaultCampaignRunner::run(config);
+
+    EXPECT_TRUE(result.metrics.baselinePassed());
+    EXPECT_TRUE(result.metrics.activatedAndDetected());
+    EXPECT_GT(result.metrics.dataViolations, 0);
+}
+
+// TEST 12 - Verify identical fault activation across scopes.
+TEST(FaultCampaignRunnerTest, ScopeActivationConsistency) {
+
+    auto config =
+        makeConfiguration(FaultType::CorruptWriteData);
+
+    config.scope = VerificationScope::AccessedAddress;
+
+    auto local = FaultCampaignRunner::run(config);
+
+    config.scope =
+        VerificationScope::AllTrackedAddresses;
+
+    auto global = FaultCampaignRunner::run(config);
+
+    EXPECT_GT(local.metrics.faultActivations, 0);
+
+    EXPECT_EQ(
+        local.metrics.faultActivations,
+        global.metrics.faultActivations
+    );
+
+    EXPECT_EQ(
+        local.metrics.activatingOperations,
+        global.metrics.activatingOperations
+    );
+
+    EXPECT_EQ(
+        local.metrics.firstActivationOperation,
+        global.metrics.firstActivationOperation
+    );
+}
+
+// TEST 13 - Verify both scopes pass fault-free execution.
+TEST(FaultCampaignRunnerTest, BothScopesPassFaultFree) {
+
+    auto config = makeConfiguration(FaultType::None);
+
+    config.scope = VerificationScope::AccessedAddress;
+
+    auto local = FaultCampaignRunner::run(config);
+
+    config.scope =
+        VerificationScope::AllTrackedAddresses;
+
+    auto global = FaultCampaignRunner::run(config);
+
+    EXPECT_TRUE(local.metrics.baselinePassed());
+    EXPECT_TRUE(global.metrics.baselinePassed());
+
+    EXPECT_EQ(local.metrics.totalViolations(), 0);
+    EXPECT_EQ(global.metrics.totalViolations(), 0);
+
+    EXPECT_EQ(local.metrics.failedOperations, 0);
+    EXPECT_EQ(global.metrics.failedOperations, 0);
+}

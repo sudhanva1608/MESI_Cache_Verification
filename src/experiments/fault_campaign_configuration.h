@@ -3,10 +3,14 @@
 
 #include "experiment_configuration.h"
 #include "../faults/fault_configuration.h"
+#include "../verification/verified_executor.h"
 
 struct FaultCampaignConfiguration {
     ExperimentConfiguration experiment;
     FaultConfiguration fault;
+
+    VerificationScope scope =
+        VerificationScope::AllTrackedAddresses;
 };
 
 #endif

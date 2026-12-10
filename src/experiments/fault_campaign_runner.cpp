@@ -42,13 +42,12 @@ FaultCampaignResult FaultCampaignRunner::run(
             experiment.coreCount, 0
         );
 
-        VerifiedExecutor baselineExecutor(
-            baselineManager,
-            experiment.coreCount,
-            0,
-            VerificationScope::AllTrackedAddresses
-        );
-
+    VerifiedExecutor baselineExecutor(
+        baselineManager,
+        experiment.coreCount,
+        0,
+        config.scope
+    );
         for (const auto& operation : scheduledWorkload) {
 
             baselineExecutor.execute(operation);
@@ -71,12 +70,11 @@ FaultCampaignResult FaultCampaignRunner::run(
     );
 
     VerifiedExecutor faultyExecutor(
-        faultyManager,
-        experiment.coreCount,
-        0,
-        VerificationScope::AllTrackedAddresses
+       faultyManager,
+       experiment.coreCount,
+       0,
+       config.scope
     );
-
     // Execute and monitor every memory operation.
     for (const auto& operation : scheduledWorkload) {
 
