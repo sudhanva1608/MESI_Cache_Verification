@@ -164,3 +164,12 @@ add_executable(mesi_overhead_experiments
 target_link_libraries(mesi_overhead_experiments
     PRIVATE mesi_verification
 )
+add_executable(
+    mesi_scope_comparison
+    apps/run_scope_comparison.cpp
+)
+
+target_link_libraries(
+    mesi_scope_comparison
+    PRIVATE mesi_verification
+)
